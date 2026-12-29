@@ -34,7 +34,7 @@ To check what will be published, which is trimmed and is not the same as what is
 
 ```
 dotnet publish src/AmbesaSql.Converter -c Release -o published
-dotnet run --project src/AmbesaSql.Converter.LocalSite -- published/wwwroot
+dotnet run --project src/AmbesaSql.Converter.LocalSite -- "$PWD/published/wwwroot"
 CONVERTER_PUBLISHED_FOLDER=<full path of published/wwwroot> dotnet test
 ```
 
