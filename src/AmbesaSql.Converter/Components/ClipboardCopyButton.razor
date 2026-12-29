@@ -1,0 +1,38 @@
+@inject IJSRuntime Browser
+
+<button class="button is-small is-light code-block-copy" type="button" @onclick="CopyAsync">@(HasCopied ? DoneLabel : Label)</button><span class="is-sr-only" role="status">@Announcement</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string DoneLabel { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string FailedLabel { get; set; } = string.Empty;
+
+    private string? CopiedText { get; set; }
+
+    private bool HasCopied => CopiedText == Text;
+
+    private string Announcement { get; set; } = string.Empty;
+
+    private async Task CopyAsync()
+    {
+        try
+        {
+            await Browser.InvokeVoidAsync("navigator.clipboard.writeText", Text);
+            CopiedText = Text;
+            Announcement = DoneLabel;
+        }
+        catch (JSException)
+        {
+            CopiedText = null;
+            Announcement = FailedLabel;
+        }
+    }
+}

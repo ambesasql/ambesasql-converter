@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+<link rel="stylesheet" href="/lib/bulma/bulma-no-dark-mode.min.css">
+<link rel="stylesheet" href="/css/site.css">
+<title>The schema | SQL converter to AmbesaSQL®</title>
+<meta name="description" content="How the SQL converter writes in AmbesaSQL® the tables, types, keys, foreign keys, indexes, sequences and views of your engine.">
+<link rel="canonical" href="https://converter.ambesasql.com/schema">
+<link rel="alternate" hreflang="en" href="https://converter.ambesasql.com/schema">
+<link rel="alternate" hreflang="es" href="https://converter.ambesasql.com/es/schema">
+<link rel="alternate" hreflang="x-default" href="https://converter.ambesasql.com/schema">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AmbesaSQL">
+<meta property="og:title" content="The schema | SQL converter to AmbesaSQL®">
+<meta property="og:description" content="How the SQL converter writes in AmbesaSQL® the tables, types, keys, foreign keys, indexes, sequences and views of your engine.">
+<meta property="og:url" content="https://converter.ambesasql.com/schema">
+<meta property="og:image" content="https://converter.ambesasql.com/img/ambesasql-social.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "The schema | SQL converter to AmbesaSQL®",
+  "description": "How the SQL converter writes in AmbesaSQL® the tables, types, keys, foreign keys, indexes, sequences and views of your engine.",
+  "url": "https://converter.ambesasql.com/schema",
+  "inLanguage": "en",
+  "author": { "@type": "Person", "name": "Sergi Ortiz Gómez" }
+}
+</script>
+</head>
+<body>
+<header class="site-header"><nav class="site-container site-header-bar" aria-label="Main navigation">
+<a class="site-brand" href="/"><img src="/img/AmbesaSQL-logo.svg" width="174" height="32" alt="AmbesaSQL"></a>
+<div class="site-header-links"><a href="/to/docs">Docs ↗</a><a href="/to/ambesasql">ambesasql.com ↗</a>
+<div class="site-language-selector" role="group" aria-label="Language"><a class="site-language-link is-active" href="/schema" hreflang="en" lang="en">EN</a><a class="site-language-link" href="/es/schema" hreflang="es" lang="es">ES</a></div></div>
+</nav></header>
+<main class="site-main"><div class="site-container documentation-layout is-wide">
+<article class="documentation-article">
+<h1 class="headline-large documentation-title">The schema</h1>
+<details class="documentation-outline-collapsible"><summary>What it converts</summary>
+<ul class="documentation-outline-list"><li><a href="/">SQL converter</a></li><li><a href="/schema" aria-current="page">The schema</a></li><li><a href="/queries-and-writes">Queries and writes</a></li><li><a href="/document-databases">Document databases</a></li><li><a href="/routines-and-triggers">Functions, procedures and triggers</a></li><li><a href="/warnings">The warnings</a></li></ul></details>
+<div class="content documentation-content">
+<p><strong>The source language</strong>, next to the engine, is the language the source database writes what depends on it in, with the names of the <code>LOCALE</code> of <code>CREATE DATABASE</code> (<code>es-ES</code>, <code>en-US</code>); empty, the invariant culture, as there. It should be the one of your AmbesaSQL® database, and the <code>CREATE DATABASE</code> of the script carries it. Today the <code>money</code> of PostgreSQL uses it, which <code>pg_dump</code> writes with the format of its <code>lc_monetary</code>: with <code>es-ES</code>, <code>'12.345,00 €'</code> is <code>12345.00</code>, and the currency always goes.</p>
+<ul>
+    <li><strong>The tables</strong>, with the types of the engine and the <code>CHECK</code> that keeps what the source type limited: <code>nvarchar(100)</code> is <code>TEXT</code> with <code>CHECK (CHAR_LENGTH(c) &lt;= 100)</code>, <code>decimal(10, 2)</code> is <code>NUMBER:2</code> with the <code>CHECK</code> of its digits. The types are those of the table of each guide. A vector (<code>vector(n)</code>, <code>VECTOR(n)</code>, that of pgvector) is <code>VECTOR:n</code>, and its index <code>CREATE VECTOR INDEX</code> with its metric; one without a number of elements stays a list of numbers, which <code>ALTER TABLE ... MODIFY c VECTOR:n</code> turns into a vector later. A spatial type (<code>geography</code> and <code>geometry</code> of SQL Server and of PostGIS, <code>point</code> and <code>geometry</code> of MySQL, <code>SDO_GEOMETRY</code> of Oracle) is <a href="/to/docs/sql/geography"><code>GEOGRAPHY:&lt;shape&gt;</code></a> when it is of one shape (<code>geography(Polygon, 4326)</code> and <code>polygon</code> are <code>GEOGRAPHY:POLYGON</code>) and <code>GEOGRAPHY</code> when it is of any, in longitude and latitude on WGS 84, also in a variable or a parameter of a routine, and its index (<code>CREATE SPATIAL INDEX</code> of SQL Server, without its grids or <code>WITH</code>, and of MySQL, <code>SPATIAL KEY</code>, <code>USING gist</code>, <code>INDEXTYPE IS MDSYS.SPATIAL_INDEX_V2</code>), <a href="/to/docs/sql/indexes#spatial-indexes"><code>CREATE SPATIAL INDEX</code></a> over the column; a planar one (<code>x</code> is the longitude and <code>y</code> the latitude, the sides become geodesics and the measures metres) and one of another SRID carry their warning, and the curves are <code>JSON</code>. A table has no floating point: a <code>float</code> of 4 bytes (<code>real</code>, <code>BINARY_FLOAT</code>) is <code>NUMBER:9</code>, and one of 8 (<code>float</code>, <code>double precision</code>, <code>BINARY_DOUBLE</code>), <code>NUMBER:15</code>, as <code>numeric</code> and <code>NUMBER</code> without precision, which are <code>NUMBER:0</code> in a key. The types of SQLite come out by their affinity, as SQLite reads them (<code>INT</code> in the name is an integer; <code>CHAR</code>, <code>CLOB</code> or <code>TEXT</code>, a text), a column without a type takes the one of its values in the script, and <code>VARCHAR(n)</code> and <code>DECIMAL(p, s)</code>, which SQLite did not check, keep their <code>CHECK</code> with a warning.</li>
+    <li><strong>The keys</strong>: the primary key, <code>UNIQUE</code>, <code>CHECK</code>, <code>DEFAULT</code> and the identity (<code>IDENTITY(1,1)</code>, <code>AUTO_INCREMENT</code>, <code>SERIAL</code>, <code>GENERATED ... AS IDENTITY</code>, and the <code>INTEGER PRIMARY KEY</code> of SQLite, which is the <code>rowid</code>). <code>COLLATE NOCASE</code> of SQLite is <code>ORDINAL_CI</code>. A <code>CHECK</code>, a generated column or an index of PostgreSQL with <code>array_length</code>, <code>&lt;@</code> or <code>-&gt;&gt;</code> is written as in a query, <code>CHECK (NULLIF(CARDINALITY(Tags), 0) &lt;= 3)</code>, and a field of a <code>JSON</code> column with <code>JSON_VALUE(Doc, '$.a')</code>, and it keeps and rejects the same rows; what would need a subquery there, as a slice, is left out with a warning, and the table is still created.</li>
+    <li><strong>The foreign keys</strong>: one of a column to a primary key is a relation <code>ITEM REFERENCES</code> in its column, with the tables in the order their relations ask for; one of several columns, one to a <code>UNIQUE</code> and the second one of a column are written at the end with <code>ALTER TABLE ... ADD FOREIGN KEY</code>. A relation with <code>ON DELETE CASCADE</code> goes at the end of its table, and one that closes a cycle between tables, after every table with <code>ALTER TABLE ... ADD FOREIGN KEY</code>.</li>
+    <li><strong>The indexes and sequences</strong>, also <code>INCLUDE</code>, a <code>WHERE</code>, an index of an expression and the full-text ones, with the language of <code>to_tsvector</code>. A GIN index of PostgreSQL over an array is the list <code>INDEXED</code>. An index over a field of a JSON (<code>((Doc -&gt;&gt; 'a'))</code>, <code>json_extract</code>, <code>JSON_VALUE</code>) is the index over its path, <code>((Doc.a))</code>, the one the converted query uses, with a warning: with it, every document has to have that field with a single value of the same type.</li>
+    <li><strong>The lists of PostgreSQL that are not a list here</strong>: a <code>BLOB</code>, a <code>VECTOR</code> and a geographic shape do not go in a list, so <code>bytea[]</code> and <code>vector(n)[]</code> are a <code>JSON</code> column, with each binary in base64 (<code>["AQ==", null]</code>) and each vector with its numbers, and their positions count from 0; <code>point[]</code>, <code>sparsevec[]</code> and those of PostGIS are <code>JSON</code> too, and a value with elements is left out, with a warning. An <code>interval</code> without its fields (also <code>duration</code> of Cassandra) is <code>TEXT</code> with its ISO 8601 text, and one with its fields (<code>INTERVAL DAY TO SECOND</code>, also of Oracle) keeps its type, and an <code>interval[]</code> is <code>TEXT ARRAY</code> with the ISO 8601 text of each interval (<code>'P1D'</code>, <code>'PT2H30M'</code>); a list of an <code>ENUM</code> checks each element with <code>CHECK (ARRAY[...] @&gt; ARRAY_REMOVE(c, NULL))</code>, and what is not kept of each element (the length of <code>varchar(n)[]</code>, the collation of <code>citext[]</code>) comes in a warning. A <code>timetz</code> is <code>TIME</code> without its offset, and <code>NaN</code> and <code>Infinity</code> leave their statement out.</li>
+    <li><strong>The system-versioned tables</strong> of SQL Server and MariaDB stay <a href="/to/docs/sql/system-versioned-tables">system-versioned tables</a>: <code>GENERATED ALWAYS AS ROW START</code> and <code>ROW END</code> become <code>TIMESTAMP</code> without <code>HIDDEN</code> or <code>DEFAULT</code>, with their <code>PERIOD FOR SYSTEM_TIME</code> and <code>WITH SYSTEM VERSIONING</code>. The <code>HISTORY_TABLE</code> of SQL Server stays an ordinary table, with a warning: here the history belongs to the table itself. A table of MariaDB without the columns of the period, hidden there, gets <code>row_start</code> and <code>row_end</code>, with a warning. <code>DELETE HISTORY</code> of MariaDB passes as it is, and <code>HISTORY_RETENTION_PERIOD</code> of SQL Server gives a warning with the job that does the same.</li>
+    <li><strong>The application periods</strong> of MariaDB stay <a href="/to/docs/sql/application-periods">application periods</a>: <code>PERIOD FOR name (start, end)</code> and the keys <code>WITHOUT OVERLAPS</code> as they are. A primary key <code>WITHOUT OVERLAPS</code> on <code>DATETIME</code> or <code>TIMESTAMP</code> becomes a <code>UNIQUE</code>, with a warning, and the table gets a key of its own: here the key names each row and only takes a <code>DATE</code> period.</li>
+    <li><strong>The ranges of dates</strong> of PostgreSQL (<code>daterange</code>, <code>tsrange</code>, <code>tstzrange</code>) are two columns, <code>c_start</code> and <code>c_end</code>, with the data split: <code>'[2026-01-01,2026-03-01)'</code> is <code>'2026-01-01'</code> and <code>'2026-03-01'</code>. The range of a key <code>WITHOUT OVERLAPS</code> or of a foreign key with <code>PERIOD</code> (PostgreSQL 18) is also the application period, with its keys as they are. <code>lower(c)</code> and <code>upper(c)</code> are the two columns, and any other use of the range gives a warning with what to write; an open bound is <code>NULL</code>, which a period refuses. The other ranges stay <code>TEXT</code>, with a warning.</li>
+    <li><strong>The views</strong>, also the materialized ones; an indexed view of SQL Server is a materialized view kept up to date by every write (<code>REFRESH IMMEDIATE</code>).</li>
+</ul>
+<p><a class="button is-primary" href="/">Convert your SQL</a></p>
+</div>
+</article>
+<aside class="documentation-outline" aria-label="What it converts"><p class="documentation-navigation-title">What it converts</p>
+<ul class="documentation-outline-list"><li><a href="/">SQL converter</a></li><li><a href="/schema" aria-current="page">The schema</a></li><li><a href="/queries-and-writes">Queries and writes</a></li><li><a href="/document-databases">Document databases</a></li><li><a href="/routines-and-triggers">Functions, procedures and triggers</a></li><li><a href="/warnings">The warnings</a></li></ul></aside>
+</div></main>
+<footer class="site-footer"><div class="site-container"><div class="columns is-tablet">
+<div class="column is-one-quarter"><div class="site-brand site-footer-brand"><img src="/img/AmbesaSQL-logo.svg" width="152" height="28" alt="AmbesaSQL"></div><p>SQL database for .NET: standard SQL, nested JSON results and nothing to configure.</p>
+<form class="site-search" action="https://ambesasql.com/docs/search" method="get" role="search"><input class="input" type="search" name="q" required maxlength="100" aria-label="Search all of AmbesaSQL®" placeholder="Search AmbesaSQL®…"><button class="button is-primary" type="submit">Search</button></form></div>
+<div class="column"><h2 class="site-footer-title">Product</h2>
+<ul><li><a href="/to/ambesasql/features">Features</a></li><li><a href="/to/ambesasql/use-cases">Use cases</a></li><li><a href="/to/ambesasql/all-features">All features</a></li><li><a href="/to/ambesasql/performance">Performance</a></li><li><a href="/to/ambesasql/under-the-hood">Under the hood</a></li><li><a href="/to/demo">Demo in the browser</a></li><li><a href="/to/docs/server">AmbesaSQL® Server</a></li><li><a href="/to/docs/client">AmbesaSQL® Client</a></li><li><a href="/to/docs/console">ambesasql console</a></li><li><a href="/to/docs/mcp">MCP server</a></li><li><a href="/to/docs/portunus">AmbesaSQL® Portunus</a></li><li><a href="/to/ambesasql/pricing">Editions and pricing</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Documentation</h2>
+<ul><li><a href="/to/ambesasql/how-to-use">How to use</a></li><li><a href="/to/docs/recommendations">Recommendations</a></li><li><a href="/to/docs/developers">Developers</a></li><li><a href="/to/docs/drivers">Drivers</a></li><li><a href="/to/docs/examples">Examples</a></li><li><a href="/to/docs/sql">SQL reference</a></li><li><a href="/to/docs/own-syntax">Own syntax</a></li><li><a href="/to/docs/ai-dialect-guide">Dialect guide for AI</a></li><li><a href="/to/docs/migration">Migration guides</a></li><li><a href="/">SQL converter</a></li><li><a href="/to/specifications">Specifications</a></li><li><a href="/to/docs/troubleshooting">Troubleshooting</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Company</h2>
+<ul><li><a href="/to/ambesasql/about">About us</a></li><li><a href="/to/ambesasql/partners">Partners</a></li><li><a href="/to/ambesasql/support">Support</a></li><li><a href="/to/ambesasql/contact">Contact</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Legal</h2>
+<ul><li><a href="/to/legal">Legal notice</a></li><li><a href="/to/ambesasql/eula">EULA</a></li><li><a href="/to/ambesasql/privacy">Privacy policy</a></li><li><a href="/to/ambesasql/cookies">Cookie policy</a></li></ul></div>
+</div>
+<div class="site-footer-rights"><p>© Sergi Ortiz Gómez. All rights reserved.</p><p>AmbesaSQL® is a registered trademark of Sergi Ortiz Gómez.</p></div>
+</div></footer>
+</body>
+</html>

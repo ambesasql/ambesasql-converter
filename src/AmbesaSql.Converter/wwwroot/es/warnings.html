@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+<link rel="stylesheet" href="/lib/bulma/bulma-no-dark-mode.min.css">
+<link rel="stylesheet" href="/css/site.css">
+<title>Los avisos | Conversor de SQL a AmbesaSQL®</title>
+<meta name="description" content="Qué significa cada aviso del conversor de SQL a AmbesaSQL®: no convertido, convertido con una diferencia y recomendación.">
+<link rel="canonical" href="https://converter.ambesasql.com/es/warnings">
+<link rel="alternate" hreflang="en" href="https://converter.ambesasql.com/warnings">
+<link rel="alternate" hreflang="es" href="https://converter.ambesasql.com/es/warnings">
+<link rel="alternate" hreflang="x-default" href="https://converter.ambesasql.com/warnings">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AmbesaSQL">
+<meta property="og:title" content="Los avisos | Conversor de SQL a AmbesaSQL®">
+<meta property="og:description" content="Qué significa cada aviso del conversor de SQL a AmbesaSQL®: no convertido, convertido con una diferencia y recomendación.">
+<meta property="og:url" content="https://converter.ambesasql.com/es/warnings">
+<meta property="og:image" content="https://converter.ambesasql.com/img/ambesasql-social.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "Los avisos | Conversor de SQL a AmbesaSQL®",
+  "description": "Qué significa cada aviso del conversor de SQL a AmbesaSQL®: no convertido, convertido con una diferencia y recomendación.",
+  "url": "https://converter.ambesasql.com/es/warnings",
+  "inLanguage": "es",
+  "author": { "@type": "Person", "name": "Sergi Ortiz Gómez" }
+}
+</script>
+</head>
+<body>
+<header class="site-header"><nav class="site-container site-header-bar" aria-label="Navegación principal">
+<a class="site-brand" href="/es/"><img src="/img/AmbesaSQL-logo.svg" width="174" height="32" alt="AmbesaSQL"></a>
+<div class="site-header-links"><a href="/es/to/docs">Docs ↗</a><a href="/es/to/ambesasql">ambesasql.com ↗</a>
+<div class="site-language-selector" role="group" aria-label="Idioma"><a class="site-language-link" href="/warnings" hreflang="en" lang="en">EN</a><a class="site-language-link is-active" href="/es/warnings" hreflang="es" lang="es">ES</a></div></div>
+</nav></header>
+<main class="site-main"><div class="site-container documentation-layout is-wide">
+<article class="documentation-article">
+<h1 class="headline-large documentation-title">Los avisos</h1>
+<details class="documentation-outline-collapsible"><summary>Qué convierte</summary>
+<ul class="documentation-outline-list"><li><a href="/es/">Conversor de SQL</a></li><li><a href="/es/schema">El esquema</a></li><li><a href="/es/queries-and-writes">Las consultas y las escrituras</a></li><li><a href="/es/document-databases">Las bases documentales</a></li><li><a href="/es/routines-and-triggers">Las funciones, los procedimientos y los triggers</a></li><li><a href="/es/warnings" aria-current="page">Los avisos</a></li></ul></details>
+<div class="content documentation-content">
+<p>Cada aviso dice la línea del original y de qué tipo es:</p>
+<ul>
+    <li><strong>No convertido</strong>: lo que no tiene equivalente y hay que escribir otra vez, y su sentencia se deja fuera: <code>CONNECT BY</code> (aquí <code>WITH RECURSIVE</code>), <code>PIVOT</code>, <code>DATEDIFF</code>, una rutina con SQL dinámico o una tabla temporal, <code>SAVEPOINT</code>, <code>CREATE EVENT</code> (aquí <code>CREATE JOB</code>), una clave ajena hacia columnas que no son la clave primaria ni un <code>UNIQUE</code>, un índice GIN sobre un <code>jsonb</code> (con el índice por cada ruta que lo sustituye), una distancia de un vector sin equivalente (L1, Hamming, Jaccard, <code>VECTOR_SEARCH</code>) y su índice, las funciones espaciales de cajas, proyecciones y curvas (<code>ST_MakeEnvelope</code>, <code>ST_Transform</code>, <code>MBRContains</code>, <code>STEnvelope</code>), <code>SDO_NN</code> (aquí <code>ORDER BY ST_Distance(...) FETCH FIRST n ROWS ONLY</code>), un texto de MySQL con SRID 4326 que no está escrito en la sentencia, un valor espacial con curvas, con altura o de otro SRID en un <code>INSERT</code>, o con un anillo al revés de SQL Server u Oracle, donde es el resto de la Tierra, un tipo que no existe, un binario escrito como sus bytes por <code>mysqldump</code> o <code>mariadb-dump</code> sin <code>--hex-blob</code>, una operación de listas sobre un <code>jsonb[]</code> (<code>= ANY</code>, <code>||</code>, <code>array_append</code>), el <code>CAST</code> de una lista a un tipo que no lo es (<code>Tags::text</code>), <code>RAISE(IGNORE)</code> y <code>json_each</code> de SQLite, <code>KEEP (DENSE_RANK ...)</code> de Oracle, los operadores y las funciones de bits, y <code>NaN</code>, los infinitos o un número de más de 28 cifras en una columna de números, de cualquier motor.</li>
+    <li><strong>Convertido con una diferencia</strong>: el <code>DATE</code> de Oracle, que lleva la hora y pasa a <code>TIMESTAMP</code>; un <code>tinyint(1)</code> que pasa a <code>BOOLEAN</code>; un <code>char(n)</code> de MySQL, que aquí se devuelve relleno con espacios hasta <code>n</code>; un intervalo de días sumado al cruzar el cambio de hora; una división de dos enteros, que aquí es exacta; <code>REPLACE</code>, que aquí no borra la fila; <code>LAST_INSERT_ID()</code> en una rutina; un trigger <code>BEFORE</code> que escribe, que pasa a <code>AFTER</code>; una variable de la sesión que queda como parámetro; un <code>float</code>, un <code>numeric</code> o un <code>NUMBER</code> sin precisión, que pasan a <code>NUMBER:9</code> o <code>NUMBER:15</code>; un vector de MySQL, que admite hasta sus elementos, y uno sin número de elementos, que sigue siendo una lista de números; una búsqueda por distancia con <code>LIMIT</code>, que es exacta sin <code>FETCH APPROX</code>; el <code>DEFAULT</code> de una columna binaria, que un <code>BLOB</code> no admite; una posición de una base de documentos o de Cassandra que no se sabe a qué columna va, que suma 1 como en una lista de SQL; un <code>jsonb[]</code> de PostgreSQL, que pasa a <code>JSON</code>, y <code>SET Docs[n]</code>, que no alarga la lista; el tamaño de <code>VARCHAR(n)</code> que SQLite no comprobaba, una columna de SQLite sin tipo y una fecha de SQLite guardada como número.</li>
+    <li><strong>Recomendación</strong>: en una clave ajena con <code>ON DELETE CASCADE</code>, una lista <code>ARRAY</code> en la madre cuando sus filas solo existen con ella, para escribir el pedido con sus líneas en un solo <code>INSERT</code>. Es una recomendación, no una obligación.</li>
+</ul>
+<p><a class="button is-primary" href="/es/">Convertir tu SQL</a></p>
+</div>
+</article>
+<aside class="documentation-outline" aria-label="Qué convierte"><p class="documentation-navigation-title">Qué convierte</p>
+<ul class="documentation-outline-list"><li><a href="/es/">Conversor de SQL</a></li><li><a href="/es/schema">El esquema</a></li><li><a href="/es/queries-and-writes">Las consultas y las escrituras</a></li><li><a href="/es/document-databases">Las bases documentales</a></li><li><a href="/es/routines-and-triggers">Las funciones, los procedimientos y los triggers</a></li><li><a href="/es/warnings" aria-current="page">Los avisos</a></li></ul></aside>
+</div></main>
+<footer class="site-footer"><div class="site-container"><div class="columns is-tablet">
+<div class="column is-one-quarter"><div class="site-brand site-footer-brand"><img src="/img/AmbesaSQL-logo.svg" width="152" height="28" alt="AmbesaSQL"></div><p>Base de datos SQL para .NET: SQL estándar, resultados en JSON anidado y nada que configurar.</p>
+<form class="site-search" action="https://ambesasql.com/es/docs/buscar" method="get" role="search"><input class="input" type="search" name="q" required maxlength="100" aria-label="Buscar en todo AmbesaSQL®" placeholder="Buscar en AmbesaSQL®…"><button class="button is-primary" type="submit">Buscar</button></form></div>
+<div class="column"><h2 class="site-footer-title">Producto</h2>
+<ul><li><a href="/es/to/ambesasql/features">Ventajas</a></li><li><a href="/es/to/ambesasql/use-cases">Casos de uso</a></li><li><a href="/es/to/ambesasql/all-features">Todas las funciones</a></li><li><a href="/es/to/ambesasql/performance">Rendimiento</a></li><li><a href="/es/to/ambesasql/under-the-hood">Por dentro</a></li><li><a href="/es/to/demo">Demo en el navegador</a></li><li><a href="/es/to/docs/server">AmbesaSQL® Server</a></li><li><a href="/es/to/docs/client">AmbesaSQL® Client</a></li><li><a href="/es/to/docs/console">Consola ambesasql</a></li><li><a href="/es/to/docs/mcp">Servidor MCP</a></li><li><a href="/es/to/docs/portunus">AmbesaSQL® Portunus</a></li><li><a href="/es/to/ambesasql/pricing">Ediciones y precios</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Documentación</h2>
+<ul><li><a href="/es/to/ambesasql/how-to-use">Cómo se usa</a></li><li><a href="/es/to/docs/recommendations">Recomendaciones</a></li><li><a href="/es/to/docs/developers">Desarrolladores</a></li><li><a href="/es/to/docs/drivers">Drivers</a></li><li><a href="/es/to/docs/examples">Ejemplos</a></li><li><a href="/es/to/docs/sql">Referencia de SQL</a></li><li><a href="/es/to/docs/own-syntax">Sintaxis propia</a></li><li><a href="/es/to/docs/ai-dialect-guide">Guía del dialecto para IA</a></li><li><a href="/es/to/docs/migration">Guías de migración</a></li><li><a href="/es/">Conversor de SQL</a></li><li><a href="/es/to/specifications">Especificaciones</a></li><li><a href="/es/to/docs/troubleshooting">Solución de problemas</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Empresa</h2>
+<ul><li><a href="/es/to/ambesasql/about">Quiénes somos</a></li><li><a href="/es/to/ambesasql/partners">Partners</a></li><li><a href="/es/to/ambesasql/support">Soporte</a></li><li><a href="/es/to/ambesasql/contact">Contacto</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Legal</h2>
+<ul><li><a href="/to/legal">Aviso legal</a></li><li><a href="/es/to/ambesasql/eula">EULA</a></li><li><a href="/es/to/ambesasql/privacy">Política de privacidad</a></li><li><a href="/es/to/ambesasql/cookies">Política de cookies</a></li></ul></div>
+</div>
+<div class="site-footer-rights"><p>© Sergi Ortiz Gómez. Todos los derechos reservados.</p><p>AmbesaSQL® es una marca registrada de Sergi Ortiz Gómez.</p></div>
+</div></footer>
+</body>
+</html>

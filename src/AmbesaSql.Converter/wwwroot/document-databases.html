@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+<link rel="stylesheet" href="/lib/bulma/bulma-no-dark-mode.min.css">
+<link rel="stylesheet" href="/css/site.css">
+<title>Document databases | SQL converter to AmbesaSQL®</title>
+<meta name="description" content="How the SQL converter takes the schema, rows and queries of AmbesaSQL® from the documents of Cosmos DB, Couchbase, MongoDB and DynamoDB.">
+<link rel="canonical" href="https://converter.ambesasql.com/document-databases">
+<link rel="alternate" hreflang="en" href="https://converter.ambesasql.com/document-databases">
+<link rel="alternate" hreflang="es" href="https://converter.ambesasql.com/es/document-databases">
+<link rel="alternate" hreflang="x-default" href="https://converter.ambesasql.com/document-databases">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AmbesaSQL">
+<meta property="og:title" content="Document databases | SQL converter to AmbesaSQL®">
+<meta property="og:description" content="How the SQL converter takes the schema, rows and queries of AmbesaSQL® from the documents of Cosmos DB, Couchbase, MongoDB and DynamoDB.">
+<meta property="og:url" content="https://converter.ambesasql.com/document-databases">
+<meta property="og:image" content="https://converter.ambesasql.com/img/ambesasql-social.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "Document databases | SQL converter to AmbesaSQL®",
+  "description": "How the SQL converter takes the schema, rows and queries of AmbesaSQL® from the documents of Cosmos DB, Couchbase, MongoDB and DynamoDB.",
+  "url": "https://converter.ambesasql.com/document-databases",
+  "inLanguage": "en",
+  "author": { "@type": "Person", "name": "Sergi Ortiz Gómez" }
+}
+</script>
+</head>
+<body>
+<header class="site-header"><nav class="site-container site-header-bar" aria-label="Main navigation">
+<a class="site-brand" href="/"><img src="/img/AmbesaSQL-logo.svg" width="174" height="32" alt="AmbesaSQL"></a>
+<div class="site-header-links"><a href="/to/docs">Docs ↗</a><a href="/to/ambesasql">ambesasql.com ↗</a>
+<div class="site-language-selector" role="group" aria-label="Language"><a class="site-language-link is-active" href="/document-databases" hreflang="en" lang="en">EN</a><a class="site-language-link" href="/es/document-databases" hreflang="es" lang="es">ES</a></div></div>
+</nav></header>
+<main class="site-main"><div class="site-container documentation-layout is-wide">
+<article class="documentation-article">
+<h1 class="headline-large documentation-title">Document databases</h1>
+<details class="documentation-outline-collapsible"><summary>What it converts</summary>
+<ul class="documentation-outline-list"><li><a href="/">SQL converter</a></li><li><a href="/schema">The schema</a></li><li><a href="/queries-and-writes">Queries and writes</a></li><li><a href="/document-databases" aria-current="page">Document databases</a></li><li><a href="/routines-and-triggers">Functions, procedures and triggers</a></li><li><a href="/warnings">The warnings</a></li></ul></details>
+<div class="content documentation-content">
+<p>A document database has no DDL: with <strong>Cosmos DB</strong> (the API for NoSQL) the box of the converter becomes a block for each container, with its name, its definition (the JSON of <code>az cosmosdb sql container show</code>, or the one of the SDK) and its documents (the array that the Data Explorer and <code>dt</code> export, one document per line, or the pages of a query of the SDK), and the queries of the application go in the box below.</p>
+<ul>
+    <li><strong>The schema comes from the documents</strong>, from all of the ones pasted: a field all of them have is <code>NOT NULL</code>, and one missing in some admits <code>NULL</code>, with a warning; a text is <code>TEXT</code>, <code>GUID</code>, <code>DATE</code> or <code>TIMESTAMP</code>, a number <code>NUMBER:0</code> or <code>NUMBER:d</code> with its decimals, a list of values a list of its type, the GeoJSON of a shape in every document that has the field <code>GEOGRAPHY:POINT</code>, <code>GEOGRAPHY:POLYGON</code>... (<code>GEOGRAPHY</code> when they are of several), and a field of two types, <code>TEXT</code> (or <code>JSON</code> if one is an object or a list), with a warning.</li>
+    <li><strong>An object and a list of objects are tables</strong> the row owns (<code>ITEM</code> or <code>ARRAY REFERENCES ... ON DELETE CASCADE ON UPDATE CASCADE</code>), at any depth and named by their path (<code>orders_lines</code>), and they are written inside the row as JSON.</li>
+    <li><strong>The definition</strong>: the partition key and <code>id</code> are the primary key; a path of the indexing policy is an index (the elements of a list, the <code>INDEXED</code> list), a composite index, one of several columns, the one of a vector, <code>VECTOR:n</code> with <code>CREATE VECTOR INDEX</code>, the full-text one, <code>CREATE FULLTEXT INDEX</code>, and one of <code>spatialIndexes</code> over a field of points, <code>CREATE SPATIAL INDEX</code> (over another field, a warning); a unique key is <code>UNIQUE</code> with the partition key in front; <code>defaultTtl</code> is the <code>TTL</code> of the table. The fields of the system (<code>_rid</code>, <code>_etag</code>, <code>_ts</code>...) are left out.</li>
+    <li><strong>The documents are the rows</strong>: one <code>INSERT</code> for each container with all of them, as a list of objects (<code>INSERT INTO t [...]</code>).</li>
+    <li><strong>The queries</strong>, one after another, with the container after <code>FROM</code>: <code>JOIN l IN o.lines</code> is <code>UNNEST</code>; <code>ARRAY_CONTAINS</code>, <code>@&gt;</code>; <code>IS_DEFINED</code>, <code>IS NOT NULL</code>; <code>TOP</code> and <code>OFFSET ... LIMIT</code>, <code>LIMIT</code>; <code>STARTSWITH</code>, <code>LIKE</code>; <code>VectorDistance</code>, <code>VECTOR_DISTANCE</code> with the metric of its column; <code>ST_DISTANCE</code>, <code>ST_WITHIN</code> and <code>ST_INTERSECTS</code> with the GeoJSON of a shape (<code>ST_WITHIN(c.area, {"type": "Polygon", ...})</code>), <code>ST_Distance</code>, <code>ST_Within</code> and <code>ST_Intersects</code> with the literal of the shape.</li>
+</ul>
+<p>With <strong>Couchbase</strong> the block is of each collection, with its name (<code>bucket.scope.collection</code>, or the bucket alone if it is from before the collections), its indexes (the <code>CREATE INDEX</code> of the Web Console, or the JSON of <code>cbq</code> over <code>system:indexes</code>) and its documents (what <code>cbexport json</code> writes with <code>--include-key DocumentKey</code>, one document per line or in a list), and the SQL++ of the application goes in the box below.</p>
+<ul>
+    <li><strong>The bucket is the database</strong> (<code>CREATE DATABASE</code> and <code>USE</code>) and each collection a table, with the types and the owned tables taken from its documents, as with Cosmos DB; the key of each document, <code>DocumentKey</code>, is the primary key (or <code>NOT NULL UNIQUE</code>, with a numbered <code>Id</code>, if it has <code>::</code> or capitals), and a collection with documents of several <code>type</code>, a table for each type.</li>
+    <li><strong>The indexes</strong>: each one is of the collection its <code>ON</code> names, with its order and its <code>WHERE</code>; the elements of a list (<code>DISTINCT ARRAY t FOR t IN tags END</code>), the <code>INDEXED</code> list, and a field of a list of objects, an index of its owned table.</li>
+    <li><strong>The SQL++</strong>: the keyspace is its table; <code>META(o).id</code>, <code>o.DocumentKey</code>; <code>USE KEYS</code> and <code>ON KEYS</code>, a condition and a <code>JOIN</code> on the key; <code>UNNEST</code>, <code>CROSS JOIN UNNEST</code>; <code>ANY</code> and <code>EVERY ... SATISFIES</code>, <code>EXISTS</code> and <code>NOT EXISTS</code>; <code>ARRAY ... FOR ... END</code>, <code>JSON_ARRAY(SELECT ...)</code>; <code>MISSING</code>, <code>NULL</code>; <code>$name</code>, <code>@name</code>; <code>UPSERT</code>, <code>INSERT ... ON CONFLICT (DocumentKey) DO UPDATE</code>; <code>UNSET</code>, <code>SET ... = NULL</code> (inside a <code>JSON</code> column, <code>JSON_REMOVE</code>, and its <code>SET</code>, <code>JSON_SET</code>, which creates the field); and a function of SQL++, <code>CREATE FUNCTION</code> with the types its expression gives. A JavaScript function, <code>NEST</code>, <code>LET</code> and <code>MERGE</code> are left out, with their warning.</li>
+</ul>
+<p>With <strong>MongoDB</strong> the block is of each collection, with its name, its definition (what <code>mongosh</code> prints of <code>db.getCollectionInfos()</code> and <code>getIndexes()</code>, or the <code>createCollection</code> and <code>createIndex</code> of the application; the script of the whole database can go in every block) and its documents (what <code>mongoexport</code> writes, in Extended JSON, or what <code>find()</code> prints in <code>mongosh</code>), and the queries of the application, as <code>mongosh</code> writes them, go in the box below.</p>
+<ul>
+    <li><strong>The <code>_id</code> is the primary key</strong>, and an ObjectId, <code>TEXT</code> with the <code>CHECK</code> of its 24 hexadecimal digits (also in a field that keeps one); a date is <code>TIMESTAMP</code>, a <code>Decimal128</code> <code>NUMBER:d</code> with the decimals it writes, a UUID <code>GUID</code>, another binary <code>BLOB</code>, and an object with the GeoJSON of a point in every document, <code>GEOGRAPHY:POINT</code>.</li>
+    <li><strong>The validator <code>$jsonSchema</code> declares the types</strong>: <code>bsonType</code> is the type, <code>required</code> <code>NOT NULL</code>, and <code>enum</code>, <code>minimum</code>, <code>maximum</code>, <code>minLength</code>, <code>maxLength</code>, <code>minItems</code>, <code>maxItems</code> and <code>pattern</code>, <code>CHECK</code>; without it, the types and the owned tables are taken from the documents, as with Cosmos DB.</li>
+    <li><strong>The indexes</strong>: one of 1 or -1 is <code>CREATE INDEX</code> with its order (also of an owned table: <code>lines.productId</code>), <code>unique</code> <code>CREATE UNIQUE INDEX</code>, <code>partialFilterExpression</code> its <code>WHERE</code>, a text one <code>CREATE FULLTEXT INDEX</code> with its language, and <code>expireAfterSeconds</code> the <code>TTL</code> of the table; one over a list of values, the <code>INDEXED</code> list, and a <code>2dsphere</code> over a field of shapes, <code>CREATE SPATIAL INDEX</code> (a <code>2d</code> or a <code>2dsphere</code> over another field is left out, with a warning).</li>
+    <li><strong>The queries of <code>mongosh</code></strong>: <code>find</code> with <code>sort</code>, <code>limit</code> and <code>skip</code> is a <code>SELECT</code>, with its operators (<code>$in</code>, <code>$regex</code>, <code>$elemMatch</code>, <code>$text</code>...) in the <code>WHERE</code>, a field of a list of objects, <code>EXISTS</code> over it, and <code>$near</code>, <code>$nearSphere</code>, <code>$geoWithin</code> and <code>$geoIntersects</code> over a field of shapes, <code>ST_DWithin</code> and <code>ORDER BY ST_Distance(...)</code>, <code>ST_Within</code> and <code>ST_Intersects</code>; <code>aggregate</code> is one <code>SELECT</code> with <code>$match</code>, <code>$project</code>, <code>$group</code>, <code>$sort</code>, <code>$limit</code>, <code>$skip</code>, <code>$unwind</code> (<code>CROSS JOIN UNNEST</code>), <code>$lookup</code> (<code>JOIN</code>) and <code>$count</code>; <code>insertOne</code> and <code>insertMany</code> are <code>INSERT INTO t {...}</code> and <code>INSERT INTO t [...]</code>, <code>updateOne</code> and <code>updateMany</code> <code>UPDATE</code> with <code>$set</code>, <code>$unset</code>, <code>$inc</code>, <code>$push</code> and <code>$pull</code>, and <code>deleteOne</code> and <code>deleteMany</code> <code>DELETE</code>. The other stages, <code>$expr</code>, <code>$where</code> and <code>upsert</code> are left out, with their warning.</li>
+</ul>
+<p>With <strong>DynamoDB</strong> the block is of each table, with its name, its definition (what <code>aws dynamodb describe-table</code> writes, and after it what <code>describe-time-to-live</code> writes) and its items in DynamoDB JSON (what <code>scan</code> writes, also in several pages, and <code>execute-statement</code>, or the lines of an export to S3), and the statements of PartiQL of the application go in the box below.</p>
+<ul>
+    <li><strong>Each value says its type</strong>: <code>S</code> is a text, <code>N</code> a number with its decimals, <code>B</code> a <code>BLOB</code>, <code>M</code> an owned table, <code>L</code> a list or an owned table, and <code>SS</code>, <code>NS</code> and <code>BS</code> a list of their type, with a warning. The columns go with the key first and the others by their names.</li>
+    <li><strong>The partition key and the sort key are the primary key</strong>, the global and local secondary indexes are <code>CREATE INDEX</code> on their key, and the TTL of an attribute is a <code>TIMESTAMP</code> column with the <code>TTL</code> of the table on it. Without the definition, the table gets a numbered key.</li>
+    <li><strong>A single-table design</strong> (every key with a prefix before <code>#</code>, as <code>CUSTOMER#c1</code>) is a table for each entity, with <code>Id</code>, what goes after <code>#</code>, as its key, and <code>ITEM REFERENCES</code> to the entity it is under.</li>
+    <li><strong>PartiQL</strong>: the index of the <code>FROM</code> is left out, <code>INSERT ... VALUE</code> is an <code>INSERT</code>, <code>REMOVE</code> is <code>SET a = NULL</code> (inside a <code>JSON</code> column, <code>JSON_REMOVE</code>, and its <code>SET</code>, <code>JSON_SET</code>), <code>MISSING</code> is <code>NULL</code>, <code>begins_with</code> and <code>contains</code> of a text are <code>LIKE</code>, <code>contains</code> of a set <code>@&gt;</code>, <code>size</code> <code>CARDINALITY</code> or <code>CHAR_LENGTH</code>, <code>set_add</code>, <code>set_delete</code> and <code>list_append</code> the operations of lists; over a single table, the key of the <code>WHERE</code> says the table of the entity. <code>EXISTS</code> of a transaction leaves the statement out.</li>
+</ul>
+<p>Each warning says its container, its collection or its table and whether its line is of the definition or of the documents.</p>
+<p><a class="button is-primary" href="/">Convert your SQL</a></p>
+</div>
+</article>
+<aside class="documentation-outline" aria-label="What it converts"><p class="documentation-navigation-title">What it converts</p>
+<ul class="documentation-outline-list"><li><a href="/">SQL converter</a></li><li><a href="/schema">The schema</a></li><li><a href="/queries-and-writes">Queries and writes</a></li><li><a href="/document-databases" aria-current="page">Document databases</a></li><li><a href="/routines-and-triggers">Functions, procedures and triggers</a></li><li><a href="/warnings">The warnings</a></li></ul></aside>
+</div></main>
+<footer class="site-footer"><div class="site-container"><div class="columns is-tablet">
+<div class="column is-one-quarter"><div class="site-brand site-footer-brand"><img src="/img/AmbesaSQL-logo.svg" width="152" height="28" alt="AmbesaSQL"></div><p>SQL database for .NET: standard SQL, nested JSON results and nothing to configure.</p>
+<form class="site-search" action="https://ambesasql.com/docs/search" method="get" role="search"><input class="input" type="search" name="q" required maxlength="100" aria-label="Search all of AmbesaSQL®" placeholder="Search AmbesaSQL®…"><button class="button is-primary" type="submit">Search</button></form></div>
+<div class="column"><h2 class="site-footer-title">Product</h2>
+<ul><li><a href="/to/ambesasql/features">Features</a></li><li><a href="/to/ambesasql/use-cases">Use cases</a></li><li><a href="/to/ambesasql/all-features">All features</a></li><li><a href="/to/ambesasql/performance">Performance</a></li><li><a href="/to/ambesasql/under-the-hood">Under the hood</a></li><li><a href="/to/demo">Demo in the browser</a></li><li><a href="/to/docs/server">AmbesaSQL® Server</a></li><li><a href="/to/docs/client">AmbesaSQL® Client</a></li><li><a href="/to/docs/console">ambesasql console</a></li><li><a href="/to/docs/mcp">MCP server</a></li><li><a href="/to/docs/portunus">AmbesaSQL® Portunus</a></li><li><a href="/to/ambesasql/pricing">Editions and pricing</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Documentation</h2>
+<ul><li><a href="/to/ambesasql/how-to-use">How to use</a></li><li><a href="/to/docs/recommendations">Recommendations</a></li><li><a href="/to/docs/developers">Developers</a></li><li><a href="/to/docs/drivers">Drivers</a></li><li><a href="/to/docs/examples">Examples</a></li><li><a href="/to/docs/sql">SQL reference</a></li><li><a href="/to/docs/own-syntax">Own syntax</a></li><li><a href="/to/docs/ai-dialect-guide">Dialect guide for AI</a></li><li><a href="/to/docs/migration">Migration guides</a></li><li><a href="/">SQL converter</a></li><li><a href="/to/specifications">Specifications</a></li><li><a href="/to/docs/troubleshooting">Troubleshooting</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Company</h2>
+<ul><li><a href="/to/ambesasql/about">About us</a></li><li><a href="/to/ambesasql/partners">Partners</a></li><li><a href="/to/ambesasql/support">Support</a></li><li><a href="/to/ambesasql/contact">Contact</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Legal</h2>
+<ul><li><a href="/to/legal">Legal notice</a></li><li><a href="/to/ambesasql/eula">EULA</a></li><li><a href="/to/ambesasql/privacy">Privacy policy</a></li><li><a href="/to/ambesasql/cookies">Cookie policy</a></li></ul></div>
+</div>
+<div class="site-footer-rights"><p>© Sergi Ortiz Gómez. All rights reserved.</p><p>AmbesaSQL® is a registered trademark of Sergi Ortiz Gómez.</p></div>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,23 @@
+/published/
+!/packages/
+!/packages/*.nupkg
+
+# Secrets
+.env
+*.ambesalic
+*.pfx
+*.snk
+
+# Build output
+[Bb]in/
+[Oo]bj/
+TestResults/
+*.trx
+*.binlog
+
+# Personal settings
+.vs/
+.vscode/
+.idea/
+.claude/settings.local.json
+*.user

@@ -1,0 +1,13 @@
+<figure class="code-block"><figcaption class="code-block-header"><span class="code-block-language">@Language</span>@if (Actions is not null)
+{<span class="code-block-actions">@Actions</span>}</figcaption><pre class="code-block-body" tabindex="0"><code>@Code</code></pre></figure>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Code { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Language { get; set; } = string.Empty;
+
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+}

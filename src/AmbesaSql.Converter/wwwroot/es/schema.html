@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+<link rel="stylesheet" href="/lib/bulma/bulma-no-dark-mode.min.css">
+<link rel="stylesheet" href="/css/site.css">
+<title>El esquema | Conversor de SQL a AmbesaSQL®</title>
+<meta name="description" content="Cómo escribe el conversor de SQL en AmbesaSQL® las tablas, los tipos, las claves, las claves ajenas, los índices, las secuencias y las vistas de tu motor.">
+<link rel="canonical" href="https://converter.ambesasql.com/es/schema">
+<link rel="alternate" hreflang="en" href="https://converter.ambesasql.com/schema">
+<link rel="alternate" hreflang="es" href="https://converter.ambesasql.com/es/schema">
+<link rel="alternate" hreflang="x-default" href="https://converter.ambesasql.com/schema">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AmbesaSQL">
+<meta property="og:title" content="El esquema | Conversor de SQL a AmbesaSQL®">
+<meta property="og:description" content="Cómo escribe el conversor de SQL en AmbesaSQL® las tablas, los tipos, las claves, las claves ajenas, los índices, las secuencias y las vistas de tu motor.">
+<meta property="og:url" content="https://converter.ambesasql.com/es/schema">
+<meta property="og:image" content="https://converter.ambesasql.com/img/ambesasql-social.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "El esquema | Conversor de SQL a AmbesaSQL®",
+  "description": "Cómo escribe el conversor de SQL en AmbesaSQL® las tablas, los tipos, las claves, las claves ajenas, los índices, las secuencias y las vistas de tu motor.",
+  "url": "https://converter.ambesasql.com/es/schema",
+  "inLanguage": "es",
+  "author": { "@type": "Person", "name": "Sergi Ortiz Gómez" }
+}
+</script>
+</head>
+<body>
+<header class="site-header"><nav class="site-container site-header-bar" aria-label="Navegación principal">
+<a class="site-brand" href="/es/"><img src="/img/AmbesaSQL-logo.svg" width="174" height="32" alt="AmbesaSQL"></a>
+<div class="site-header-links"><a href="/es/to/docs">Docs ↗</a><a href="/es/to/ambesasql">ambesasql.com ↗</a>
+<div class="site-language-selector" role="group" aria-label="Idioma"><a class="site-language-link" href="/schema" hreflang="en" lang="en">EN</a><a class="site-language-link is-active" href="/es/schema" hreflang="es" lang="es">ES</a></div></div>
+</nav></header>
+<main class="site-main"><div class="site-container documentation-layout is-wide">
+<article class="documentation-article">
+<h1 class="headline-large documentation-title">El esquema</h1>
+<details class="documentation-outline-collapsible"><summary>Qué convierte</summary>
+<ul class="documentation-outline-list"><li><a href="/es/">Conversor de SQL</a></li><li><a href="/es/schema" aria-current="page">El esquema</a></li><li><a href="/es/queries-and-writes">Las consultas y las escrituras</a></li><li><a href="/es/document-databases">Las bases documentales</a></li><li><a href="/es/routines-and-triggers">Las funciones, los procedimientos y los triggers</a></li><li><a href="/es/warnings">Los avisos</a></li></ul></details>
+<div class="content documentation-content">
+<p><strong>El idioma del origen</strong>, al lado del motor, es el idioma en que la base de origen escribe lo que depende de él, con los nombres del <code>LOCALE</code> de <code>CREATE DATABASE</code> (<code>es-ES</code>, <code>en-US</code>); vacío, la cultura invariante, como allí. Debería ser el de tu base de AmbesaSQL®, y el <code>CREATE DATABASE</code> del guion lo lleva. Hoy lo usa el <code>money</code> de PostgreSQL, que <code>pg_dump</code> escribe con el formato de su <code>lc_monetary</code>: con <code>es-ES</code>, <code>'12.345,00 €'</code> es <code>12345.00</code>, y la divisa se quita siempre.</p>
+<ul>
+    <li><strong>Las tablas</strong>, con los tipos del motor y el <code>CHECK</code> que guarda lo que limitaba el tipo de origen: <code>nvarchar(100)</code> es <code>TEXT</code> con <code>CHECK (CHAR_LENGTH(c) &lt;= 100)</code>, <code>decimal(10, 2)</code> es <code>NUMBER:2</code> con el <code>CHECK</code> de sus dígitos. Los tipos son los de la tabla de cada guía. Un vector (<code>vector(n)</code>, <code>VECTOR(n)</code>, el de pgvector) es <code>VECTOR:n</code>, y su índice <code>CREATE VECTOR INDEX</code> con su métrica; uno sin número de elementos sigue siendo una lista de números, que <code>ALTER TABLE ... MODIFY c VECTOR:n</code> convierte después en un vector. Un tipo espacial (<code>geography</code> y <code>geometry</code> de SQL Server y de PostGIS, <code>point</code> y <code>geometry</code> de MySQL, <code>SDO_GEOMETRY</code> de Oracle) es <a href="/es/to/docs/sql/geography"><code>GEOGRAPHY:&lt;forma&gt;</code></a> si es de una forma (<code>geography(Polygon, 4326)</code> y <code>polygon</code> son <code>GEOGRAPHY:POLYGON</code>) y <code>GEOGRAPHY</code> si es de cualquiera, en longitud y latitud sobre WGS 84, también en una variable o un parámetro de una rutina, y su índice (<code>CREATE SPATIAL INDEX</code> de SQL Server, sin sus rejillas ni <code>WITH</code>, y de MySQL, <code>SPATIAL KEY</code>, <code>USING gist</code>, <code>INDEXTYPE IS MDSYS.SPATIAL_INDEX_V2</code>), <a href="/es/to/docs/sql/indexes#indices-espaciales"><code>CREATE SPATIAL INDEX</code></a> sobre la columna; uno del plano (<code>x</code> es la longitud e <code>y</code> la latitud, los lados pasan a ser geodésicas y las medidas, metros) y uno de otro SRID llevan su aviso, y las curvas son <code>JSON</code>. Una tabla no tiene coma flotante: un <code>float</code> de 4 bytes (<code>real</code>, <code>BINARY_FLOAT</code>) es <code>NUMBER:9</code>, y uno de 8 (<code>float</code>, <code>double precision</code>, <code>BINARY_DOUBLE</code>), <code>NUMBER:15</code>, como el <code>numeric</code> y el <code>NUMBER</code> sin precisión, que en una clave son <code>NUMBER:0</code>. Los tipos de SQLite salen por su afinidad, como los lee SQLite (<code>INT</code> en el nombre es un entero; <code>CHAR</code>, <code>CLOB</code> o <code>TEXT</code>, un texto), una columna sin tipo toma el de sus valores en el guion, y <code>VARCHAR(n)</code> y <code>DECIMAL(p, s)</code>, que SQLite no comprobaba, llevan su <code>CHECK</code> con un aviso.</li>
+    <li><strong>Las claves</strong>: la clave primaria, <code>UNIQUE</code>, <code>CHECK</code>, <code>DEFAULT</code> y la identidad (<code>IDENTITY(1,1)</code>, <code>AUTO_INCREMENT</code>, <code>SERIAL</code>, <code>GENERATED ... AS IDENTITY</code>, y el <code>INTEGER PRIMARY KEY</code> de SQLite, que es el <code>rowid</code>). <code>COLLATE NOCASE</code> de SQLite es <code>ORDINAL_CI</code>. Un <code>CHECK</code>, una columna generada o un índice de PostgreSQL con <code>array_length</code>, <code>&lt;@</code> o <code>-&gt;&gt;</code> se escribe como en una consulta, <code>CHECK (NULLIF(CARDINALITY(Tags), 0) &lt;= 3)</code>, y un campo de una columna <code>JSON</code> con <code>JSON_VALUE(Doc, '$.a')</code>, y guarda y rechaza las mismas filas; lo que ahí necesitaría una subconsulta, como un tramo, se quita con un aviso, y la tabla se crea igual.</li>
+    <li><strong>Las claves ajenas</strong>: la de una columna hacia una clave primaria es una relación <code>ITEM REFERENCES</code> en su columna, con las tablas en el orden que piden sus relaciones; la de varias columnas, la que va hacia un <code>UNIQUE</code> y la segunda de una columna se escriben al final con <code>ALTER TABLE ... ADD FOREIGN KEY</code>. Una relación con <code>ON DELETE CASCADE</code> va al final de su tabla, y una que cierra un ciclo entre tablas, después de todas, con <code>ALTER TABLE ... ADD FOREIGN KEY</code>.</li>
+    <li><strong>Los índices y las secuencias</strong>, también <code>INCLUDE</code>, un <code>WHERE</code>, un índice sobre una expresión y los de texto completo, con el idioma de <code>to_tsvector</code>. Un índice GIN de PostgreSQL sobre un array es la lista <code>INDEXED</code>. Un índice sobre un campo de un JSON (<code>((Doc -&gt;&gt; 'a'))</code>, <code>json_extract</code>, <code>JSON_VALUE</code>) es el índice sobre su ruta, <code>((Doc.a))</code>, el que usa la consulta convertida, con un aviso: con él, cada documento tiene que tener ese campo con un valor suelto del mismo tipo.</li>
+    <li><strong>Las listas de PostgreSQL que aquí no son una lista</strong>: un <code>BLOB</code>, un <code>VECTOR</code> y una forma geográfica no van en una lista, así que <code>bytea[]</code> y <code>vector(n)[]</code> son una columna <code>JSON</code>, con cada binario en base64 (<code>["AQ==", null]</code>) y cada vector con sus números, y sus posiciones cuentan desde 0; <code>point[]</code>, <code>sparsevec[]</code> y los de PostGIS también son <code>JSON</code>, y un valor con elementos se deja fuera, con un aviso. Un <code>interval</code> sin sus campos (también <code>duration</code> de Cassandra) es <code>TEXT</code> con su texto ISO 8601, y uno con sus campos (<code>INTERVAL DAY TO SECOND</code>, también de Oracle) conserva su tipo, y un <code>interval[]</code> es <code>TEXT ARRAY</code> con el texto ISO 8601 de cada intervalo (<code>'P1D'</code>, <code>'PT2H30M'</code>); una lista de un <code>ENUM</code> comprueba cada elemento con <code>CHECK (ARRAY[...] @&gt; ARRAY_REMOVE(c, NULL))</code>, y lo que no se guarda de cada elemento (la longitud de <code>varchar(n)[]</code>, la intercalación de <code>citext[]</code>) sale en un aviso. Un <code>timetz</code> es <code>TIME</code> sin su desfase, y <code>NaN</code> e <code>Infinity</code> dejan su sentencia fuera.</li>
+    <li><strong>Las tablas versionadas</strong> de SQL Server y MariaDB siguen siendo <a href="/es/to/docs/sql/system-versioned-tables">tablas versionadas</a>: <code>GENERATED ALWAYS AS ROW START</code> y <code>ROW END</code> pasan a <code>TIMESTAMP</code> sin <code>HIDDEN</code> ni <code>DEFAULT</code>, con su <code>PERIOD FOR SYSTEM_TIME</code> y <code>WITH SYSTEM VERSIONING</code>. La <code>HISTORY_TABLE</code> de SQL Server queda como una tabla normal, con un aviso: aquí la historia es de la propia tabla. Una tabla de MariaDB sin las columnas del periodo, que allí son ocultas, recibe <code>row_start</code> y <code>row_end</code>, con un aviso. <code>DELETE HISTORY</code> de MariaDB pasa tal cual, y <code>HISTORY_RETENTION_PERIOD</code> de SQL Server da un aviso con la tarea que hace lo mismo.</li>
+    <li><strong>Los periodos de aplicación</strong> de MariaDB siguen siendo <a href="/es/to/docs/sql/application-periods">periodos de aplicación</a>: <code>PERIOD FOR nombre (inicio, fin)</code> y las claves <code>WITHOUT OVERLAPS</code> quedan como están. Una clave primaria <code>WITHOUT OVERLAPS</code> sobre <code>DATETIME</code> o <code>TIMESTAMP</code> pasa a <code>UNIQUE</code>, con un aviso, y la tabla recibe su propia clave: aquí la clave nombra cada fila y solo admite un periodo <code>DATE</code>.</li>
+    <li><strong>Los rangos de fechas</strong> de PostgreSQL (<code>daterange</code>, <code>tsrange</code>, <code>tstzrange</code>) son dos columnas, <code>c_start</code> y <code>c_end</code>, con los datos partidos: <code>'[2026-01-01,2026-03-01)'</code> es <code>'2026-01-01'</code> y <code>'2026-03-01'</code>. El rango de una clave <code>WITHOUT OVERLAPS</code> o de una clave ajena con <code>PERIOD</code> (PostgreSQL 18) es además el periodo de aplicación, con sus claves tal cual. <code>lower(c)</code> y <code>upper(c)</code> son las dos columnas, y otro uso del rango da un aviso con lo que escribir; un límite abierto es <code>NULL</code>, que un periodo rechaza. Los demás rangos quedan como <code>TEXT</code>, con un aviso.</li>
+    <li><strong>Las vistas</strong>, también las materializadas; una vista indexada de SQL Server es una vista materializada que cada escritura mantiene al día (<code>REFRESH IMMEDIATE</code>).</li>
+</ul>
+<p><a class="button is-primary" href="/es/">Convertir tu SQL</a></p>
+</div>
+</article>
+<aside class="documentation-outline" aria-label="Qué convierte"><p class="documentation-navigation-title">Qué convierte</p>
+<ul class="documentation-outline-list"><li><a href="/es/">Conversor de SQL</a></li><li><a href="/es/schema" aria-current="page">El esquema</a></li><li><a href="/es/queries-and-writes">Las consultas y las escrituras</a></li><li><a href="/es/document-databases">Las bases documentales</a></li><li><a href="/es/routines-and-triggers">Las funciones, los procedimientos y los triggers</a></li><li><a href="/es/warnings">Los avisos</a></li></ul></aside>
+</div></main>
+<footer class="site-footer"><div class="site-container"><div class="columns is-tablet">
+<div class="column is-one-quarter"><div class="site-brand site-footer-brand"><img src="/img/AmbesaSQL-logo.svg" width="152" height="28" alt="AmbesaSQL"></div><p>Base de datos SQL para .NET: SQL estándar, resultados en JSON anidado y nada que configurar.</p>
+<form class="site-search" action="https://ambesasql.com/es/docs/buscar" method="get" role="search"><input class="input" type="search" name="q" required maxlength="100" aria-label="Buscar en todo AmbesaSQL®" placeholder="Buscar en AmbesaSQL®…"><button class="button is-primary" type="submit">Buscar</button></form></div>
+<div class="column"><h2 class="site-footer-title">Producto</h2>
+<ul><li><a href="/es/to/ambesasql/features">Ventajas</a></li><li><a href="/es/to/ambesasql/use-cases">Casos de uso</a></li><li><a href="/es/to/ambesasql/all-features">Todas las funciones</a></li><li><a href="/es/to/ambesasql/performance">Rendimiento</a></li><li><a href="/es/to/ambesasql/under-the-hood">Por dentro</a></li><li><a href="/es/to/demo">Demo en el navegador</a></li><li><a href="/es/to/docs/server">AmbesaSQL® Server</a></li><li><a href="/es/to/docs/client">AmbesaSQL® Client</a></li><li><a href="/es/to/docs/console">Consola ambesasql</a></li><li><a href="/es/to/docs/mcp">Servidor MCP</a></li><li><a href="/es/to/docs/portunus">AmbesaSQL® Portunus</a></li><li><a href="/es/to/ambesasql/pricing">Ediciones y precios</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Documentación</h2>
+<ul><li><a href="/es/to/ambesasql/how-to-use">Cómo se usa</a></li><li><a href="/es/to/docs/recommendations">Recomendaciones</a></li><li><a href="/es/to/docs/developers">Desarrolladores</a></li><li><a href="/es/to/docs/drivers">Drivers</a></li><li><a href="/es/to/docs/examples">Ejemplos</a></li><li><a href="/es/to/docs/sql">Referencia de SQL</a></li><li><a href="/es/to/docs/own-syntax">Sintaxis propia</a></li><li><a href="/es/to/docs/ai-dialect-guide">Guía del dialecto para IA</a></li><li><a href="/es/to/docs/migration">Guías de migración</a></li><li><a href="/es/">Conversor de SQL</a></li><li><a href="/es/to/specifications">Especificaciones</a></li><li><a href="/es/to/docs/troubleshooting">Solución de problemas</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Empresa</h2>
+<ul><li><a href="/es/to/ambesasql/about">Quiénes somos</a></li><li><a href="/es/to/ambesasql/partners">Partners</a></li><li><a href="/es/to/ambesasql/support">Soporte</a></li><li><a href="/es/to/ambesasql/contact">Contacto</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Legal</h2>
+<ul><li><a href="/to/legal">Aviso legal</a></li><li><a href="/es/to/ambesasql/eula">EULA</a></li><li><a href="/es/to/ambesasql/privacy">Política de privacidad</a></li><li><a href="/es/to/ambesasql/cookies">Política de cookies</a></li></ul></div>
+</div>
+<div class="site-footer-rights"><p>© Sergi Ortiz Gómez. Todos los derechos reservados.</p><p>AmbesaSQL® es una marca registrada de Sergi Ortiz Gómez.</p></div>
+</div></footer>
+</body>
+</html>

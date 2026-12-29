@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+<link rel="stylesheet" href="/lib/bulma/bulma-no-dark-mode.min.css">
+<link rel="stylesheet" href="/css/site.css">
+<title>Las bases documentales | Conversor de SQL a AmbesaSQL®</title>
+<meta name="description" content="Cómo saca el conversor de SQL el esquema, las filas y las consultas de AmbesaSQL® de los documentos de Cosmos DB, Couchbase, MongoDB y DynamoDB.">
+<link rel="canonical" href="https://converter.ambesasql.com/es/document-databases">
+<link rel="alternate" hreflang="en" href="https://converter.ambesasql.com/document-databases">
+<link rel="alternate" hreflang="es" href="https://converter.ambesasql.com/es/document-databases">
+<link rel="alternate" hreflang="x-default" href="https://converter.ambesasql.com/document-databases">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AmbesaSQL">
+<meta property="og:title" content="Las bases documentales | Conversor de SQL a AmbesaSQL®">
+<meta property="og:description" content="Cómo saca el conversor de SQL el esquema, las filas y las consultas de AmbesaSQL® de los documentos de Cosmos DB, Couchbase, MongoDB y DynamoDB.">
+<meta property="og:url" content="https://converter.ambesasql.com/es/document-databases">
+<meta property="og:image" content="https://converter.ambesasql.com/img/ambesasql-social.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "Las bases documentales | Conversor de SQL a AmbesaSQL®",
+  "description": "Cómo saca el conversor de SQL el esquema, las filas y las consultas de AmbesaSQL® de los documentos de Cosmos DB, Couchbase, MongoDB y DynamoDB.",
+  "url": "https://converter.ambesasql.com/es/document-databases",
+  "inLanguage": "es",
+  "author": { "@type": "Person", "name": "Sergi Ortiz Gómez" }
+}
+</script>
+</head>
+<body>
+<header class="site-header"><nav class="site-container site-header-bar" aria-label="Navegación principal">
+<a class="site-brand" href="/es/"><img src="/img/AmbesaSQL-logo.svg" width="174" height="32" alt="AmbesaSQL"></a>
+<div class="site-header-links"><a href="/es/to/docs">Docs ↗</a><a href="/es/to/ambesasql">ambesasql.com ↗</a>
+<div class="site-language-selector" role="group" aria-label="Idioma"><a class="site-language-link" href="/document-databases" hreflang="en" lang="en">EN</a><a class="site-language-link is-active" href="/es/document-databases" hreflang="es" lang="es">ES</a></div></div>
+</nav></header>
+<main class="site-main"><div class="site-container documentation-layout is-wide">
+<article class="documentation-article">
+<h1 class="headline-large documentation-title">Las bases documentales</h1>
+<details class="documentation-outline-collapsible"><summary>Qué convierte</summary>
+<ul class="documentation-outline-list"><li><a href="/es/">Conversor de SQL</a></li><li><a href="/es/schema">El esquema</a></li><li><a href="/es/queries-and-writes">Las consultas y las escrituras</a></li><li><a href="/es/document-databases" aria-current="page">Las bases documentales</a></li><li><a href="/es/routines-and-triggers">Las funciones, los procedimientos y los triggers</a></li><li><a href="/es/warnings">Los avisos</a></li></ul></details>
+<div class="content documentation-content">
+<p>Una base documental no tiene DDL: con <strong>Cosmos DB</strong> (la API para NoSQL) el cuadro del conversor cambia por un bloque por contenedor, con su nombre, su definición (el JSON de <code>az cosmosdb sql container show</code>, o el del SDK) y sus documentos (el array que exportan el explorador de datos y <code>dt</code>, un documento por línea, o las páginas de una consulta del SDK), y las consultas de la aplicación van en el cuadro de debajo.</p>
+<ul>
+    <li><strong>El esquema sale de los documentos</strong>, de todos los que se pegan: un campo que tienen todos es <code>NOT NULL</code>, y uno que falta en alguno admite <code>NULL</code>, con un aviso; un texto es <code>TEXT</code>, <code>GUID</code>, <code>DATE</code> o <code>TIMESTAMP</code>, un número <code>NUMBER:0</code> o <code>NUMBER:d</code> con sus decimales, una lista de valores una lista de su tipo, el GeoJSON de una forma en todos los documentos que tienen el campo <code>GEOGRAPHY:POINT</code>, <code>GEOGRAPHY:POLYGON</code>... (<code>GEOGRAPHY</code> si son de varias), y un campo con dos tipos, <code>TEXT</code> (o <code>JSON</code> si uno es un objeto o una lista), con un aviso.</li>
+    <li><strong>Un objeto y una lista de objetos son tablas</strong> que la fila tiene como propias (<code>ITEM</code> o <code>ARRAY REFERENCES ... ON DELETE CASCADE ON UPDATE CASCADE</code>), a cualquier profundidad y con el nombre de su ruta (<code>orders_lines</code>), y se escriben dentro de la fila como JSON.</li>
+    <li><strong>La definición</strong>: la clave de partición e <code>id</code> son la clave primaria; una ruta de la política de índices es un índice (los elementos de una lista, la lista <code>INDEXED</code>), un índice compuesto, uno de varias columnas, el de un vector, <code>VECTOR:n</code> con <code>CREATE VECTOR INDEX</code>, el de texto completo, <code>CREATE FULLTEXT INDEX</code>, y uno de <code>spatialIndexes</code> sobre un campo de puntos, <code>CREATE SPATIAL INDEX</code> (sobre otro, un aviso); una clave única es <code>UNIQUE</code> con la clave de partición delante; <code>defaultTtl</code> es el <code>TTL</code> de la tabla. Los campos del sistema (<code>_rid</code>, <code>_etag</code>, <code>_ts</code>...) se quitan.</li>
+    <li><strong>Los documentos son las filas</strong>: un <code>INSERT</code> por contenedor con todos ellos, como una lista de objetos (<code>INSERT INTO t [...]</code>).</li>
+    <li><strong>Las consultas</strong>, una detrás de otra, con el contenedor detrás de <code>FROM</code>: <code>JOIN l IN o.lines</code> es <code>UNNEST</code>; <code>ARRAY_CONTAINS</code>, <code>@&gt;</code>; <code>IS_DEFINED</code>, <code>IS NOT NULL</code>; <code>TOP</code> y <code>OFFSET ... LIMIT</code>, <code>LIMIT</code>; <code>STARTSWITH</code>, <code>LIKE</code>; <code>VectorDistance</code>, <code>VECTOR_DISTANCE</code> con la métrica de su columna; <code>ST_DISTANCE</code>, <code>ST_WITHIN</code> y <code>ST_INTERSECTS</code> con el GeoJSON de una forma (<code>ST_WITHIN(c.area, {"type": "Polygon", ...})</code>), <code>ST_Distance</code>, <code>ST_Within</code> y <code>ST_Intersects</code> con el literal de la forma.</li>
+</ul>
+<p>Con <strong>Couchbase</strong> el bloque es de cada colección, con su nombre (<code>bucket.scope.collection</code>, o el bucket solo si es de antes de las colecciones), sus índices (los <code>CREATE INDEX</code> de la consola web, o el JSON de <code>cbq</code> sobre <code>system:indexes</code>) y sus documentos (lo que escribe <code>cbexport json</code> con <code>--include-key DocumentKey</code>, un documento por línea o en una lista), y el SQL++ de la aplicación va en el cuadro de debajo.</p>
+<ul>
+    <li><strong>El bucket es la base de datos</strong> (<code>CREATE DATABASE</code> y <code>USE</code>) y cada colección una tabla, con los tipos y las tablas propias que salen de sus documentos, como los de Cosmos DB; la clave de cada documento, <code>DocumentKey</code>, es la clave primaria (o <code>NOT NULL UNIQUE</code>, con una <code>Id</code> numerada, si tiene <code>::</code> o mayúsculas), y una colección con documentos de varios <code>type</code>, una tabla por tipo.</li>
+    <li><strong>Los índices</strong>: cada uno es de la colección que nombra su <code>ON</code>, con su orden y su <code>WHERE</code>; los elementos de una lista (<code>DISTINCT ARRAY t FOR t IN tags END</code>), la lista <code>INDEXED</code>, y un campo de una lista de objetos, un índice de su tabla propia.</li>
+    <li><strong>El SQL++</strong>: el keyspace es su tabla; <code>META(o).id</code>, <code>o.DocumentKey</code>; <code>USE KEYS</code> y <code>ON KEYS</code>, una condición y un <code>JOIN</code> sobre la clave; <code>UNNEST</code>, <code>CROSS JOIN UNNEST</code>; <code>ANY</code> y <code>EVERY ... SATISFIES</code>, <code>EXISTS</code> y <code>NOT EXISTS</code>; <code>ARRAY ... FOR ... END</code>, <code>JSON_ARRAY(SELECT ...)</code>; <code>MISSING</code>, <code>NULL</code>; <code>$nombre</code>, <code>@nombre</code>; <code>UPSERT</code>, <code>INSERT ... ON CONFLICT (DocumentKey) DO UPDATE</code>; <code>UNSET</code>, <code>SET ... = NULL</code> (dentro de una columna <code>JSON</code>, <code>JSON_REMOVE</code>, y su <code>SET</code>, <code>JSON_SET</code>, que crea el campo); y una función de SQL++, <code>CREATE FUNCTION</code> con los tipos que da su expresión. Una función de JavaScript, <code>NEST</code>, <code>LET</code> y <code>MERGE</code> se dejan fuera, con su aviso.</li>
+</ul>
+<p>Con <strong>MongoDB</strong> el bloque es de cada colección, con su nombre, su definición (lo que imprime <code>mongosh</code> de <code>db.getCollectionInfos()</code> y <code>getIndexes()</code>, o los <code>createCollection</code> y <code>createIndex</code> de la aplicación; el guion de toda la base puede ir en cada bloque) y sus documentos (lo que escribe <code>mongoexport</code>, en JSON extendido, o lo que imprime <code>find()</code> en <code>mongosh</code>), y las consultas de la aplicación, como las escribe <code>mongosh</code>, van en el cuadro de debajo.</p>
+<ul>
+    <li><strong>El <code>_id</code> es la clave primaria</strong>, y un ObjectId, <code>TEXT</code> con el <code>CHECK</code> de sus 24 dígitos hexadecimales (también en un campo que guarda uno); una fecha es <code>TIMESTAMP</code>, un <code>Decimal128</code> <code>NUMBER:d</code> con los decimales que escribe, un UUID <code>GUID</code>, otro binario <code>BLOB</code>, y un objeto con el GeoJSON de un punto en todos los documentos, <code>GEOGRAPHY:POINT</code>.</li>
+    <li><strong>El validador <code>$jsonSchema</code> declara los tipos</strong>: <code>bsonType</code> es el tipo, <code>required</code> <code>NOT NULL</code>, y <code>enum</code>, <code>minimum</code>, <code>maximum</code>, <code>minLength</code>, <code>maxLength</code>, <code>minItems</code>, <code>maxItems</code> y <code>pattern</code>, <code>CHECK</code>; sin él, los tipos y las tablas propias salen de los documentos, como los de Cosmos DB.</li>
+    <li><strong>Los índices</strong>: uno de 1 o -1 es <code>CREATE INDEX</code> con su orden (también de una tabla propia: <code>lines.productId</code>), <code>unique</code> <code>CREATE UNIQUE INDEX</code>, <code>partialFilterExpression</code> su <code>WHERE</code>, uno de texto <code>CREATE FULLTEXT INDEX</code> con su idioma, y <code>expireAfterSeconds</code> el <code>TTL</code> de la tabla; uno sobre una lista de valores, la lista <code>INDEXED</code>, y un <code>2dsphere</code> sobre un campo de formas, <code>CREATE SPATIAL INDEX</code> (un <code>2d</code> o un <code>2dsphere</code> sobre otro campo se dejan fuera, con un aviso).</li>
+    <li><strong>Las consultas de <code>mongosh</code></strong>: <code>find</code> con <code>sort</code>, <code>limit</code> y <code>skip</code> es un <code>SELECT</code>, con sus operadores (<code>$in</code>, <code>$regex</code>, <code>$elemMatch</code>, <code>$text</code>...) en el <code>WHERE</code>, un campo de una lista de objetos, <code>EXISTS</code> sobre ella, y <code>$near</code>, <code>$nearSphere</code>, <code>$geoWithin</code> y <code>$geoIntersects</code> sobre un campo de formas, <code>ST_DWithin</code> y <code>ORDER BY ST_Distance(...)</code>, <code>ST_Within</code> y <code>ST_Intersects</code>; <code>aggregate</code> es un solo <code>SELECT</code> con <code>$match</code>, <code>$project</code>, <code>$group</code>, <code>$sort</code>, <code>$limit</code>, <code>$skip</code>, <code>$unwind</code> (<code>CROSS JOIN UNNEST</code>), <code>$lookup</code> (<code>JOIN</code>) y <code>$count</code>; <code>insertOne</code> e <code>insertMany</code> son <code>INSERT INTO t {...}</code> e <code>INSERT INTO t [...]</code>, <code>updateOne</code> y <code>updateMany</code> <code>UPDATE</code> con <code>$set</code>, <code>$unset</code>, <code>$inc</code>, <code>$push</code> y <code>$pull</code>, y <code>deleteOne</code> y <code>deleteMany</code> <code>DELETE</code>. Las demás etapas, <code>$expr</code>, <code>$where</code> y <code>upsert</code> se dejan fuera, con su aviso.</li>
+</ul>
+<p>Con <strong>DynamoDB</strong> el bloque es de cada tabla, con su nombre, su definición (lo que escribe <code>aws dynamodb describe-table</code>, y detrás lo que escribe <code>describe-time-to-live</code>) y sus elementos en DynamoDB JSON (lo que escriben <code>scan</code>, también en varias páginas, y <code>execute-statement</code>, o las líneas de una exportación a S3), y las sentencias de PartiQL de la aplicación van en el cuadro de debajo.</p>
+<ul>
+    <li><strong>Cada valor dice su tipo</strong>: <code>S</code> es un texto, <code>N</code> un número con sus decimales, <code>B</code> un <code>BLOB</code>, <code>M</code> una tabla propia, <code>L</code> una lista o una tabla propia, y <code>SS</code>, <code>NS</code> y <code>BS</code> una lista de su tipo, con un aviso. Las columnas van con la clave delante y las demás por su nombre.</li>
+    <li><strong>La clave de partición y la de ordenación son la clave primaria</strong>, los índices secundarios globales y locales son <code>CREATE INDEX</code> sobre su clave, y el TTL de un atributo es una columna <code>TIMESTAMP</code> con el <code>TTL</code> de la tabla sobre ella. Sin la definición, la tabla gana una clave numerada.</li>
+    <li><strong>Un diseño de tabla única</strong> (todas las claves con un prefijo antes de <code>#</code>, como <code>CUSTOMER#c1</code>) es una tabla por entidad, con <code>Id</code>, lo que va detrás de <code>#</code>, como clave, y <code>ITEM REFERENCES</code> a la entidad de la que cuelga.</li>
+    <li><strong>PartiQL</strong>: el índice del <code>FROM</code> se quita, <code>INSERT ... VALUE</code> es un <code>INSERT</code>, <code>REMOVE</code> es <code>SET a = NULL</code> (dentro de una columna <code>JSON</code>, <code>JSON_REMOVE</code>, y su <code>SET</code>, <code>JSON_SET</code>), <code>MISSING</code> es <code>NULL</code>, <code>begins_with</code> y <code>contains</code> de un texto son <code>LIKE</code>, <code>contains</code> de un conjunto <code>@&gt;</code>, <code>size</code> <code>CARDINALITY</code> o <code>CHAR_LENGTH</code>, <code>set_add</code>, <code>set_delete</code> y <code>list_append</code> las operaciones de las listas; sobre una tabla única, la clave del <code>WHERE</code> dice la tabla de la entidad. <code>EXISTS</code> de una transacción deja fuera la sentencia.</li>
+</ul>
+<p>Cada aviso dice su contenedor, su colección o su tabla y si su línea es de la definición o de los documentos.</p>
+<p><a class="button is-primary" href="/es/">Convertir tu SQL</a></p>
+</div>
+</article>
+<aside class="documentation-outline" aria-label="Qué convierte"><p class="documentation-navigation-title">Qué convierte</p>
+<ul class="documentation-outline-list"><li><a href="/es/">Conversor de SQL</a></li><li><a href="/es/schema">El esquema</a></li><li><a href="/es/queries-and-writes">Las consultas y las escrituras</a></li><li><a href="/es/document-databases" aria-current="page">Las bases documentales</a></li><li><a href="/es/routines-and-triggers">Las funciones, los procedimientos y los triggers</a></li><li><a href="/es/warnings">Los avisos</a></li></ul></aside>
+</div></main>
+<footer class="site-footer"><div class="site-container"><div class="columns is-tablet">
+<div class="column is-one-quarter"><div class="site-brand site-footer-brand"><img src="/img/AmbesaSQL-logo.svg" width="152" height="28" alt="AmbesaSQL"></div><p>Base de datos SQL para .NET: SQL estándar, resultados en JSON anidado y nada que configurar.</p>
+<form class="site-search" action="https://ambesasql.com/es/docs/buscar" method="get" role="search"><input class="input" type="search" name="q" required maxlength="100" aria-label="Buscar en todo AmbesaSQL®" placeholder="Buscar en AmbesaSQL®…"><button class="button is-primary" type="submit">Buscar</button></form></div>
+<div class="column"><h2 class="site-footer-title">Producto</h2>
+<ul><li><a href="/es/to/ambesasql/features">Ventajas</a></li><li><a href="/es/to/ambesasql/use-cases">Casos de uso</a></li><li><a href="/es/to/ambesasql/all-features">Todas las funciones</a></li><li><a href="/es/to/ambesasql/performance">Rendimiento</a></li><li><a href="/es/to/ambesasql/under-the-hood">Por dentro</a></li><li><a href="/es/to/demo">Demo en el navegador</a></li><li><a href="/es/to/docs/server">AmbesaSQL® Server</a></li><li><a href="/es/to/docs/client">AmbesaSQL® Client</a></li><li><a href="/es/to/docs/console">Consola ambesasql</a></li><li><a href="/es/to/docs/mcp">Servidor MCP</a></li><li><a href="/es/to/docs/portunus">AmbesaSQL® Portunus</a></li><li><a href="/es/to/ambesasql/pricing">Ediciones y precios</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Documentación</h2>
+<ul><li><a href="/es/to/ambesasql/how-to-use">Cómo se usa</a></li><li><a href="/es/to/docs/recommendations">Recomendaciones</a></li><li><a href="/es/to/docs/developers">Desarrolladores</a></li><li><a href="/es/to/docs/drivers">Drivers</a></li><li><a href="/es/to/docs/examples">Ejemplos</a></li><li><a href="/es/to/docs/sql">Referencia de SQL</a></li><li><a href="/es/to/docs/own-syntax">Sintaxis propia</a></li><li><a href="/es/to/docs/ai-dialect-guide">Guía del dialecto para IA</a></li><li><a href="/es/to/docs/migration">Guías de migración</a></li><li><a href="/es/">Conversor de SQL</a></li><li><a href="/es/to/specifications">Especificaciones</a></li><li><a href="/es/to/docs/troubleshooting">Solución de problemas</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Empresa</h2>
+<ul><li><a href="/es/to/ambesasql/about">Quiénes somos</a></li><li><a href="/es/to/ambesasql/partners">Partners</a></li><li><a href="/es/to/ambesasql/support">Soporte</a></li><li><a href="/es/to/ambesasql/contact">Contacto</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Legal</h2>
+<ul><li><a href="/to/legal">Aviso legal</a></li><li><a href="/es/to/ambesasql/eula">EULA</a></li><li><a href="/es/to/ambesasql/privacy">Política de privacidad</a></li><li><a href="/es/to/ambesasql/cookies">Política de cookies</a></li></ul></div>
+</div>
+<div class="site-footer-rights"><p>© Sergi Ortiz Gómez. Todos los derechos reservados.</p><p>AmbesaSQL® es una marca registrada de Sergi Ortiz Gómez.</p></div>
+</div></footer>
+</body>
+</html>

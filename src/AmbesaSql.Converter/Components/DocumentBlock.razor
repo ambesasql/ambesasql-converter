@@ -1,0 +1,68 @@
+<fieldset class="sql-converter-container">
+    <div class="field">
+        <label class="label" for="sql-converter-name-@Number">@Blocks.BlockName</label>
+        <div class="control">
+            <input id="sql-converter-name-@Number" class="input sql-converter-name" type="text" spellcheck="false" value="@Container.Name" @oninput="ChangeName" />
+        </div>
+    </div>
+    <div class="field">
+        <label class="label" for="sql-converter-definition-@Number">@Blocks.DefinitionLabel</label>
+        <div class="control">
+            <textarea id="sql-converter-definition-@Number" class="textarea sql-converter-definition" rows="6" spellcheck="false" value="@Container.Definition" @oninput="ChangeDefinition"></textarea>
+        </div>
+    </div>
+    <div class="field">
+        <label class="label" for="sql-converter-documents-@Number">@Words.DocumentsLabel</label>
+        <div class="control">
+            <textarea id="sql-converter-documents-@Number" class="textarea sql-converter-documents" rows="10" spellcheck="false" value="@Container.Documents" @oninput="ChangeDocuments"></textarea>
+        </div>
+        <p class="help">@Blocks.DocumentsHint</p>
+    </div>
+    @if (CanBeRemoved)
+    {
+        <button class="button is-small is-light sql-converter-remove" type="button" @onclick="OnRemove">@Words.RemoveBlock</button>
+    }
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired]
+    public ContainerInput Container { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public int Number { get; set; }
+
+    [Parameter, EditorRequired]
+    public SqlConverterText Words { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public DocumentSourceText Blocks { get; set; } = default!;
+
+    [Parameter]
+    public bool CanBeRemoved { get; set; }
+
+    [Parameter]
+    public EventCallback OnRemove { get; set; }
+
+    [Parameter]
+    public EventCallback OnChange { get; set; }
+
+    private Task ChangeName(ChangeEventArgs change)
+    {
+        Container.Name = TextOf(change);
+        return OnChange.InvokeAsync();
+    }
+
+    private Task ChangeDefinition(ChangeEventArgs change)
+    {
+        Container.Definition = TextOf(change);
+        return OnChange.InvokeAsync();
+    }
+
+    private Task ChangeDocuments(ChangeEventArgs change)
+    {
+        Container.Documents = TextOf(change);
+        return OnChange.InvokeAsync();
+    }
+
+    private static string TextOf(ChangeEventArgs change) => change.Value as string ?? string.Empty;
+}

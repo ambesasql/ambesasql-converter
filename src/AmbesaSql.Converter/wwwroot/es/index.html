@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<base href="/">
+<link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+<link rel="stylesheet" href="/lib/bulma/bulma-no-dark-mode.min.css">
+<link rel="stylesheet" href="/css/site.css">
+<title>Conversor de SQL a AmbesaSQL®</title>
+<meta name="description" content="Convierte SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, SQLite, Cassandra, Cosmos DB, Couchbase, MongoDB o DynamoDB a AmbesaSQL® en tu navegador, con avisos.">
+<link rel="canonical" href="https://converter.ambesasql.com/es/">
+<link rel="alternate" hreflang="en" href="https://converter.ambesasql.com/">
+<link rel="alternate" hreflang="es" href="https://converter.ambesasql.com/es/">
+<link rel="alternate" hreflang="x-default" href="https://converter.ambesasql.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AmbesaSQL">
+<meta property="og:title" content="Conversor de SQL a AmbesaSQL®">
+<meta property="og:description" content="Convierte SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, SQLite, Cassandra, Cosmos DB, Couchbase, MongoDB o DynamoDB a AmbesaSQL® en tu navegador, con avisos.">
+<meta property="og:url" content="https://converter.ambesasql.com/es/">
+<meta property="og:image" content="https://converter.ambesasql.com/img/ambesasql-social.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Conversor de SQL a AmbesaSQL®",
+  "description": "Convierte SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, SQLite, Cassandra, Cosmos DB, Couchbase, MongoDB o DynamoDB a AmbesaSQL® en tu navegador, con avisos.",
+  "url": "https://converter.ambesasql.com/es/",
+  "inLanguage": "es",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires WebAssembly",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "author": { "@type": "Person", "name": "Sergi Ortiz Gómez" }
+}
+</script>
+</head>
+<body>
+<header class="site-header"><nav class="site-container site-header-bar" aria-label="Navegación principal">
+<a class="site-brand" href="/es/"><img src="/img/AmbesaSQL-logo.svg" width="174" height="32" alt="AmbesaSQL"></a>
+<div class="site-header-links"><a href="/es/to/docs">Docs ↗</a><a href="/es/to/ambesasql">ambesasql.com ↗</a>
+<div class="site-language-selector" role="group" aria-label="Idioma"><a class="site-language-link" href="/" hreflang="en" lang="en">EN</a><a class="site-language-link is-active" href="/es/" hreflang="es" lang="es">ES</a></div></div>
+</nav></header>
+<main class="site-main"><div class="site-container documentation-layout is-single">
+<article class="documentation-article">
+<h1 class="headline-large documentation-title">Conversor de SQL a AmbesaSQL®</h1>
+<div class="content documentation-content">
+<p>Convierte a AmbesaSQL® el SQL de SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, SQLite, Cassandra, Cosmos DB, Couchbase, MongoDB y DynamoDB: tablas, consultas, rutinas, triggers y datos. Funciona en tu navegador y no envía tu SQL a ningún sitio.</p>
+
+<div id="converter"><p class="sql-converter-loading">Cargando el conversor…</p></div>
+
+<h2 id="que-convierte">Qué convierte</h2>
+<ul>
+    <li><a href="/es/schema">El esquema</a>: tablas, tipos, claves, índices y vistas.</li>
+    <li><a href="/es/queries-and-writes">Las consultas y las escrituras</a>: el SQL de tu aplicación, función a función.</li>
+    <li><a href="/es/document-databases">Las bases documentales</a>: Cosmos DB, Couchbase, MongoDB y DynamoDB, desde sus documentos.</li>
+    <li><a href="/es/routines-and-triggers">Las funciones, los procedimientos y los triggers</a>: T-SQL, PL/pgSQL, PL/SQL y los de MySQL y SQLite.</li>
+    <li><a href="/es/warnings">Los avisos</a>: lo que no se ha podido convertir y lo que cambia.</li>
+</ul>
+
+<h2 id="sacar-el-esquema">Sacar el esquema</h2>
+<p>La guía de tu motor dice con qué herramienta se saca: <a href="/es/to/docs/migration/sql-server#sacar-el-esquema">SQL Server</a>, <a href="/es/to/docs/migration/postgresql#sacar-el-esquema">PostgreSQL</a>, <a href="/es/to/docs/migration/mysql#sacar-el-esquema">MySQL y MariaDB</a>, <a href="/es/to/docs/migration/oracle#sacar-el-esquema">Oracle</a>, <a href="/es/to/docs/migration/sqlite#sacar-el-esquema">SQLite</a>, <a href="/es/to/docs/migration/cassandra#sacar-el-esquema">Cassandra</a>, <a href="/es/to/docs/migration/cosmos-db#sacar-el-esquema">Cosmos DB</a>, <a href="/es/to/docs/migration/couchbase#sacar-el-esquema">Couchbase</a>, <a href="/es/to/docs/migration/mongodb#sacar-el-esquema">MongoDB</a> y <a href="/es/to/docs/migration/dynamodb#sacar-el-esquema">DynamoDB</a>.</p>
+<p>¿Tu aplicación está en producción? <a href="/es/to/ambesasql/move-without-stopping">Pasar a AmbesaSQL® sin parar la base que ya tienes</a>.</p>
+
+<h2 id="que-no-hace">Qué no hace</h2>
+<ul>
+    <li><strong>No se conecta a tu base</strong>: pegas lo que escribe su herramienta.</li>
+    <li><strong>No ejecuta el resultado</strong>: lo copias o lo descargas.</li>
+    <li><strong>No convierte de AmbesaSQL® a otro motor.</strong></li>
+    <li><strong>No adivina</strong>: lo que no tiene equivalente queda fuera, con un aviso que dice la línea.</li>
+    <li><strong>No cambia el código de tu aplicación</strong>, solo su SQL.</li>
+</ul>
+
+<h2 id="preguntas">Preguntas frecuentes</h2>
+<h3>¿Es gratis?</h3>
+<p>Sí, y sin cuenta.</p>
+<h3>¿Se envía mi SQL?</h3>
+<p>No. Se convierte en tu navegador.</p>
+<h3>¿Puedo ejecutar el resultado tal cual?</h3>
+<p>Lee antes <a href="/es/warnings">los avisos</a> y pruébalo en una base vacía.</p>
+<h3>¿Convierte también los datos?</h3>
+<p>Sí, los <code>INSERT</code> del guion y los documentos que pegues. Para muchos datos, mira <a href="/es/#sacar-el-esquema">la guía de tu motor</a>.</p>
+<h3>¿Convierte procedimientos y triggers?</h3>
+<p>Sí. El que lleva algo sin equivalente queda fuera entero, con su aviso.</p>
+<h3>¿Lo puede usar mi asistente de IA?</h3>
+<p>Sí, con <code>translate_sql</code>, del <a href="/es/to/docs/mcp">servidor MCP de AmbesaSQL®</a>.</p>
+</div>
+</article>
+</div></main>
+<footer class="site-footer"><div class="site-container"><div class="columns is-tablet">
+<div class="column is-one-quarter"><div class="site-brand site-footer-brand"><img src="/img/AmbesaSQL-logo.svg" width="152" height="28" alt="AmbesaSQL"></div><p>Base de datos SQL para .NET: SQL estándar, resultados en JSON anidado y nada que configurar.</p>
+<form class="site-search" action="https://ambesasql.com/es/docs/buscar" method="get" role="search"><input class="input" type="search" name="q" required maxlength="100" aria-label="Buscar en todo AmbesaSQL®" placeholder="Buscar en AmbesaSQL®…"><button class="button is-primary" type="submit">Buscar</button></form></div>
+<div class="column"><h2 class="site-footer-title">Producto</h2>
+<ul><li><a href="/es/to/ambesasql/features">Ventajas</a></li><li><a href="/es/to/ambesasql/use-cases">Casos de uso</a></li><li><a href="/es/to/ambesasql/all-features">Todas las funciones</a></li><li><a href="/es/to/ambesasql/performance">Rendimiento</a></li><li><a href="/es/to/ambesasql/under-the-hood">Por dentro</a></li><li><a href="/es/to/demo">Demo en el navegador</a></li><li><a href="/es/to/docs/server">AmbesaSQL® Server</a></li><li><a href="/es/to/docs/client">AmbesaSQL® Client</a></li><li><a href="/es/to/docs/console">Consola ambesasql</a></li><li><a href="/es/to/docs/mcp">Servidor MCP</a></li><li><a href="/es/to/docs/portunus">AmbesaSQL® Portunus</a></li><li><a href="/es/to/ambesasql/pricing">Ediciones y precios</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Documentación</h2>
+<ul><li><a href="/es/to/ambesasql/how-to-use">Cómo se usa</a></li><li><a href="/es/to/docs/recommendations">Recomendaciones</a></li><li><a href="/es/to/docs/developers">Desarrolladores</a></li><li><a href="/es/to/docs/drivers">Drivers</a></li><li><a href="/es/to/docs/examples">Ejemplos</a></li><li><a href="/es/to/docs/sql">Referencia de SQL</a></li><li><a href="/es/to/docs/own-syntax">Sintaxis propia</a></li><li><a href="/es/to/docs/ai-dialect-guide">Guía del dialecto para IA</a></li><li><a href="/es/to/docs/migration">Guías de migración</a></li><li><a href="/es/">Conversor de SQL</a></li><li><a href="/es/to/specifications">Especificaciones</a></li><li><a href="/es/to/docs/troubleshooting">Solución de problemas</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Empresa</h2>
+<ul><li><a href="/es/to/ambesasql/about">Quiénes somos</a></li><li><a href="/es/to/ambesasql/partners">Partners</a></li><li><a href="/es/to/ambesasql/support">Soporte</a></li><li><a href="/es/to/ambesasql/contact">Contacto</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Legal</h2>
+<ul><li><a href="/to/legal">Aviso legal</a></li><li><a href="/es/to/ambesasql/eula">EULA</a></li><li><a href="/es/to/ambesasql/privacy">Política de privacidad</a></li><li><a href="/es/to/ambesasql/cookies">Política de cookies</a></li></ul></div>
+</div>
+<div class="site-footer-rights"><p>© Sergi Ortiz Gómez. Todos los derechos reservados.</p><p>AmbesaSQL® es una marca registrada de Sergi Ortiz Gómez.</p></div>
+</div></footer>
+<div id="blazor-error-ui">El conversor se ha parado. <a href="/es/">Vuelve a cargar la página</a>.</div>
+<script src="/_framework/blazor.webassembly.js"></script>
+</body>
+</html>

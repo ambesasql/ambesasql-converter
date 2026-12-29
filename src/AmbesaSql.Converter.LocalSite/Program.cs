@@ -1,0 +1,17 @@
+using AmbesaSql.Converter.LocalSite;
+using AmbesaSql.Converter.LocalSite.MarkdownPages;
+
+const string LOCAL_ADDRESS = "https://localhost:7173";
+const string WRITE_MARKDOWN = "markdown";
+
+if (args is [WRITE_MARKDOWN, string publishedFolder])
+{
+    SiteMarkdown.WriteIn(publishedFolder);
+    Console.WriteLine($"The pages of {publishedFolder} are written in Markdown too.");
+}
+else
+{
+    await using LocalSiteServer server = await LocalSiteServer.StartAsync(LOCAL_ADDRESS, args.FirstOrDefault());
+    Console.WriteLine($"The site is at {server.Address}. Press Ctrl+C to stop it.");
+    await server.WaitUntilStoppedAsync();
+}

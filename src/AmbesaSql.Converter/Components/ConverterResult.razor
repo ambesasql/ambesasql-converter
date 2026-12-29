@@ -1,0 +1,63 @@
+<section class="sql-converter-result" aria-live="polite">
+    @if (Result.Script.Length == 0)
+    {
+        <p class="sql-converter-empty">@Words.NothingToConvert</p>
+    }
+    else
+    {
+        <CodeBlock Code="@Result.Script" Language="@Words.ResultLabel">
+            <Actions>
+                <ClipboardCopyButton Text="@Result.Script" Label="@Words.Copy" DoneLabel="@Words.Copied" FailedLabel="@Words.CopyFailed" />
+                <a class="button is-small is-light code-block-copy" href="@DownloadAddress" download="ambesasql.sql">@Words.Download</a>
+            </Actions>
+        </CodeBlock>
+    }
+    <h3 class="sql-converter-warnings-title">@Words.WarningsTitle (@Result.Warnings.Count)</h3>
+    @if (Result.Warnings.Count == 0)
+    {
+        <p>@Words.NoWarnings</p>
+    }
+    else
+    {
+        <ul class="sql-converter-warnings">
+            @foreach (ConversionWarning warning in Result.Warnings)
+            {
+                <li class="sql-converter-warning @KindClass(warning.Kind)">
+                    <span class="sql-converter-warning-kind">@KindName(warning.Kind)</span>
+                    <span class="sql-converter-warning-line">@LineOf(warning)</span>
+                    <span class="sql-converter-warning-text">@warning.Message</span>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public ConversionResult Result { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public SqlConverterText Words { get; set; } = default!;
+
+    // The script is downloaded from the page itself, without JavaScript and without sending it anywhere.
+    private string DownloadAddress => "data:application/sql;charset=utf-8," + Uri.EscapeDataString(Result.Script);
+
+    // The line of the SQL, or of the definition or the documents of the container the warning names.
+    private string LineOf(ConversionWarning warning) =>
+        warning.Collection == null ? string.Format(Words.LineFormat, warning.Line)
+            : string.Format(warning.InDefinition ? Words.DefinitionLineFormat : Words.DocumentsLineFormat, warning.Collection, warning.Line);
+
+    private string KindName(WarningKind kind) => kind switch
+    {
+        WarningKind.NotConverted => Words.NotConverted,
+        WarningKind.ConvertedWithDifference => Words.ConvertedWithDifference,
+        _ => Words.Recommendation
+    };
+
+    private static string KindClass(WarningKind kind) => kind switch
+    {
+        WarningKind.NotConverted => "is-not-converted",
+        WarningKind.ConvertedWithDifference => "is-difference",
+        _ => "is-recommendation"
+    };
+}

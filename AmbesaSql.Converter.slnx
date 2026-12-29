@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/AmbesaSql.Converter/AmbesaSql.Converter.csproj" />
+  <Project Path="src/AmbesaSql.Converter.LocalSite/AmbesaSql.Converter.LocalSite.csproj" />
+  <Project Path="tests/AmbesaSql.Converter.Tests/AmbesaSql.Converter.Tests.csproj" />
+</Solution>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+<link rel="stylesheet" href="/lib/bulma/bulma-no-dark-mode.min.css">
+<link rel="stylesheet" href="/css/site.css">
+<title>Functions, procedures and triggers | SQL converter to AmbesaSQL®</title>
+<meta name="description" content="How the SQL converter writes T-SQL, PL/pgSQL, PL/SQL and the routines and triggers of MySQL and SQLite in the SQL/PSM of AmbesaSQL®.">
+<link rel="canonical" href="https://converter.ambesasql.com/routines-and-triggers">
+<link rel="alternate" hreflang="en" href="https://converter.ambesasql.com/routines-and-triggers">
+<link rel="alternate" hreflang="es" href="https://converter.ambesasql.com/es/routines-and-triggers">
+<link rel="alternate" hreflang="x-default" href="https://converter.ambesasql.com/routines-and-triggers">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AmbesaSQL">
+<meta property="og:title" content="Functions, procedures and triggers | SQL converter to AmbesaSQL®">
+<meta property="og:description" content="How the SQL converter writes T-SQL, PL/pgSQL, PL/SQL and the routines and triggers of MySQL and SQLite in the SQL/PSM of AmbesaSQL®.">
+<meta property="og:url" content="https://converter.ambesasql.com/routines-and-triggers">
+<meta property="og:image" content="https://converter.ambesasql.com/img/ambesasql-social.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "Functions, procedures and triggers | SQL converter to AmbesaSQL®",
+  "description": "How the SQL converter writes T-SQL, PL/pgSQL, PL/SQL and the routines and triggers of MySQL and SQLite in the SQL/PSM of AmbesaSQL®.",
+  "url": "https://converter.ambesasql.com/routines-and-triggers",
+  "inLanguage": "en",
+  "author": { "@type": "Person", "name": "Sergi Ortiz Gómez" }
+}
+</script>
+</head>
+<body>
+<header class="site-header"><nav class="site-container site-header-bar" aria-label="Main navigation">
+<a class="site-brand" href="/"><img src="/img/AmbesaSQL-logo.svg" width="174" height="32" alt="AmbesaSQL"></a>
+<div class="site-header-links"><a href="/to/docs">Docs ↗</a><a href="/to/ambesasql">ambesasql.com ↗</a>
+<div class="site-language-selector" role="group" aria-label="Language"><a class="site-language-link is-active" href="/routines-and-triggers" hreflang="en" lang="en">EN</a><a class="site-language-link" href="/es/routines-and-triggers" hreflang="es" lang="es">ES</a></div></div>
+</nav></header>
+<main class="site-main"><div class="site-container documentation-layout is-wide">
+<article class="documentation-article">
+<h1 class="headline-large documentation-title">Functions, procedures and triggers</h1>
+<details class="documentation-outline-collapsible"><summary>What it converts</summary>
+<ul class="documentation-outline-list"><li><a href="/">SQL converter</a></li><li><a href="/schema">The schema</a></li><li><a href="/queries-and-writes">Queries and writes</a></li><li><a href="/document-databases">Document databases</a></li><li><a href="/routines-and-triggers" aria-current="page">Functions, procedures and triggers</a></li><li><a href="/warnings">The warnings</a></li></ul></details>
+<div class="content documentation-content">
+<ul>
+    <li><strong>In the SQL/PSM of AmbesaSQL®</strong>, the one of the standard, with <code>DELIMITER</code> or without it and as the tool of the engine writes them (<code>mysqldump --routines --triggers</code>, SSMS, <code>pg_dump</code>, <code>GET_DDL</code>): the parameters and the variables with <code>@</code> and the types of a routine, <code>IF</code>, <code>CASE</code>, the loops and their labels, the handlers, <code>SIGNAL</code> and <code>GET DIAGNOSTICS</code>, and the SQL inside converted as that of a script.</li>
+    <li><strong>What a routine declares of itself</strong> is deduced from its body, because the engine checks it: <code>MODIFIES SQL DATA</code>, <code>READS SQL DATA</code> or <code>NO SQL</code>, and <code>DETERMINISTIC</code> only when the function reads no table and uses nothing that changes from one call to the next.</li>
+    <li><strong>What AmbesaSQL® writes another way</strong>: a cursor read to its end is <code>FOR row AS query DO</code>; <code>ROW_COUNT()</code> is <code>GET DIAGNOSTICS</code>; <code>LAST_INSERT_ID()</code> after the <code>INSERT</code> of one row is the greatest key of its table, which is the one just inserted; <code>NEW.CustomerId</code> of a foreign key is <code>NEW.CustomerId.Id</code>; <code>FOLLOWS</code> and <code>PRECEDES</code> are <code>ORDER n</code>; a <code>BEFORE</code> trigger that writes in other tables is <code>AFTER</code>.</li>
+    <li><strong>The T-SQL of SQL Server</strong>, as SSMS writes it, each routine up to its <code>GO</code>: <code>TRY ... CATCH</code> is an <code>EXIT</code> handler; <code>RAISERROR</code> and <code>THROW</code>, <code>SIGNAL</code>; <code>ERROR_MESSAGE()</code> and <code>ERROR_NUMBER()</code>, <code>GET STACKED DIAGNOSTICS</code> with the codes of the standard; <code>@@ROWCOUNT</code>, <code>GET DIAGNOSTICS</code>; <code>SCOPE_IDENTITY()</code>, the greatest key of its table; a cursor read with <code>@@FETCH_STATUS</code>, <code>FOR</code>; the <code>DECLARE</code> go at the start of the body; an inline table function is <code>RETURNS TABLE (columns)</code>; and <code>inserted</code> and <code>deleted</code> of a trigger are the tables <code>NEW TABLE</code> and <code>OLD TABLE</code> of a trigger <code>FOR EACH STATEMENT</code>, or <code>NEW</code> and <code>OLD</code> row by row.</li>
+    <li><strong>The PL/pgSQL of PostgreSQL</strong>, as <code>pg_dump</code> writes it, with the body between <code>$$</code>, and the routines in SQL and with the body of the standard (<code>BEGIN ATOMIC</code>): <code>:=</code> is <code>SET</code>; <code>ELSIF</code>, <code>ELSEIF</code>; <code>FOR i IN 1..10</code>, a <code>WHILE</code>, and <code>FOR r IN query</code>, <code>FOR r AS query DO</code>; <code>EXIT</code> and <code>CONTINUE</code>, <code>LEAVE</code> and <code>ITERATE</code>; <code>%TYPE</code> is the type of the column, and <code>%ROWTYPE</code> and <code>record</code>, one variable for each column; <code>FOUND</code> is a variable the converter keeps up to date; <code>INSERT ... RETURNING Id INTO v</code>, the greatest key of its table; <code>EXCEPTION WHEN</code>, an <code>EXIT</code> handler with the codes of the standard, or an <code>UNDO</code> one, in <code>BEGIN ATOMIC</code>, when something may fail after a write; <code>GET STACKED DIAGNOSTICS c = CONSTRAINT_NAME</code> stays, with a warning, because the names are the ones of the new database; <code>RAISE EXCEPTION</code>, <code>SIGNAL</code>; a function <code>RETURNS void</code> is a procedure, and <code>RETURNS TABLE</code> with <code>RETURN QUERY</code>, a table function. The function of a trigger and its <code>CREATE TRIGGER ... EXECUTE FUNCTION</code> are one trigger with its body, one for each event when it reads <code>TG_OP</code>.</li>
+    <li><strong>The PL/SQL of Oracle</strong>, as <code>GET_DDL</code> and SQL Developer write it, each object up to its <code>/</code>: the declarations go with <code>DECLARE</code>; <code>:=</code> is <code>SET</code>; <code>FOR r IN (query)</code> and a cursor read with <code>FETCH</code> and <code>EXIT WHEN c%NOTFOUND</code>, <code>FOR r AS query DO</code>; <code>SQL%ROWCOUNT</code>, <code>GET DIAGNOSTICS</code>; <code>INSERT ... RETURNING Id INTO v</code>, the greatest key of its table; <code>EXCEPTION WHEN NO_DATA_FOUND</code> and the other exceptions of Oracle, an <code>EXIT</code> handler with the codes of the standard; <code>RAISE_APPLICATION_ERROR(-20001, ...)</code>, <code>SIGNAL SQLSTATE '45001'</code> with the number in the message; a call without <code>CALL</code>, <code>CALL</code>. <code>:NEW</code> and <code>:OLD</code> of a trigger are <code>NEW</code> and <code>OLD</code>, one of several events that reads <code>INSERTING</code> is a trigger for each event, and the one that numbered the key with a sequence is the identity of the column. A package is a routine for each procedure and function, with the name of the package before it, and an anonymous block with only statements of SQL, those statements.</li>
+    <li><strong>The triggers of SQLite</strong>, as <code>.schema</code> gets them: <code>SELECT RAISE(ABORT, 'message') WHERE condition</code> is <code>IF condition THEN SIGNAL</code> (with <code>FROM</code>, <code>IF EXISTS</code>), and <code>RAISE(FAIL)</code> and <code>RAISE(ROLLBACK)</code>, the same <code>SIGNAL</code>, with a warning; without <code>BEFORE</code> or <code>AFTER</code>, the trigger is <code>BEFORE</code>. SQLite has no procedures or functions in SQL.</li>
+    <li><strong>They go after the tables</strong>, each routine before what uses it. One with something without an equivalent (dynamic SQL, a temporary table, a savepoint, a function that writes, <code>GOTO</code>, <code>RETURN NEXT</code>, <code>BULK COLLECT</code>, a collection) is left out whole, with its warning, and so are the second of two routines with the same name and an anonymous block with variables.</li>
+</ul>
+<p>What the export tools write around the schema (<code>DROP ... IF EXISTS</code>, <code>LOCK TABLES</code>, the storage options, the hints <code>WITH (NOLOCK)</code>) is dropped.</p>
+<p><strong>The schemas are kept</strong> (PostgreSQL, SQL Server and Oracle): <code>public.</code> and <code>dbo.</code> are the schema <code>public</code> of the database, and any other one (<code>sales.orders</code>) writes its <code>CREATE SCHEMA sales;</code> and names with it the tables, views, sequences, domains, functions and procedures, where they are created and where they are used: two with the same name in two schemas are two. A trigger is written without a schema, because it goes in the one of its table. An Oracle script with a single owner goes to <code>public</code>; with several, each owner is a schema. In the body of a routine, a trigger or a view of SQL Server and Oracle, a name written alone is first the one of its own schema, and it is written with it. After PostgreSQL's <code>SET search_path TO sales, public</code>, or Oracle's <code>ALTER SESSION SET CURRENT_SCHEMA = HR</code>, a name written alone also comes out with its schema: what is created, with the first of the list, and what is used, with the first one where the script creates it. The old dumps of <code>pg_dump</code>, which write the objects of each schema after its <code>SET search_path</code>, are converted this way.</p>
+<p><a class="button is-primary" href="/">Convert your SQL</a></p>
+</div>
+</article>
+<aside class="documentation-outline" aria-label="What it converts"><p class="documentation-navigation-title">What it converts</p>
+<ul class="documentation-outline-list"><li><a href="/">SQL converter</a></li><li><a href="/schema">The schema</a></li><li><a href="/queries-and-writes">Queries and writes</a></li><li><a href="/document-databases">Document databases</a></li><li><a href="/routines-and-triggers" aria-current="page">Functions, procedures and triggers</a></li><li><a href="/warnings">The warnings</a></li></ul></aside>
+</div></main>
+<footer class="site-footer"><div class="site-container"><div class="columns is-tablet">
+<div class="column is-one-quarter"><div class="site-brand site-footer-brand"><img src="/img/AmbesaSQL-logo.svg" width="152" height="28" alt="AmbesaSQL"></div><p>SQL database for .NET: standard SQL, nested JSON results and nothing to configure.</p>
+<form class="site-search" action="https://ambesasql.com/docs/search" method="get" role="search"><input class="input" type="search" name="q" required maxlength="100" aria-label="Search all of AmbesaSQL®" placeholder="Search AmbesaSQL®…"><button class="button is-primary" type="submit">Search</button></form></div>
+<div class="column"><h2 class="site-footer-title">Product</h2>
+<ul><li><a href="/to/ambesasql/features">Features</a></li><li><a href="/to/ambesasql/use-cases">Use cases</a></li><li><a href="/to/ambesasql/all-features">All features</a></li><li><a href="/to/ambesasql/performance">Performance</a></li><li><a href="/to/ambesasql/under-the-hood">Under the hood</a></li><li><a href="/to/demo">Demo in the browser</a></li><li><a href="/to/docs/server">AmbesaSQL® Server</a></li><li><a href="/to/docs/client">AmbesaSQL® Client</a></li><li><a href="/to/docs/console">ambesasql console</a></li><li><a href="/to/docs/mcp">MCP server</a></li><li><a href="/to/docs/portunus">AmbesaSQL® Portunus</a></li><li><a href="/to/ambesasql/pricing">Editions and pricing</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Documentation</h2>
+<ul><li><a href="/to/ambesasql/how-to-use">How to use</a></li><li><a href="/to/docs/recommendations">Recommendations</a></li><li><a href="/to/docs/developers">Developers</a></li><li><a href="/to/docs/drivers">Drivers</a></li><li><a href="/to/docs/examples">Examples</a></li><li><a href="/to/docs/sql">SQL reference</a></li><li><a href="/to/docs/own-syntax">Own syntax</a></li><li><a href="/to/docs/ai-dialect-guide">Dialect guide for AI</a></li><li><a href="/to/docs/migration">Migration guides</a></li><li><a href="/">SQL converter</a></li><li><a href="/to/specifications">Specifications</a></li><li><a href="/to/docs/troubleshooting">Troubleshooting</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Company</h2>
+<ul><li><a href="/to/ambesasql/about">About us</a></li><li><a href="/to/ambesasql/partners">Partners</a></li><li><a href="/to/ambesasql/support">Support</a></li><li><a href="/to/ambesasql/contact">Contact</a></li></ul></div>
+<div class="column"><h2 class="site-footer-title">Legal</h2>
+<ul><li><a href="/to/legal">Legal notice</a></li><li><a href="/to/ambesasql/eula">EULA</a></li><li><a href="/to/ambesasql/privacy">Privacy policy</a></li><li><a href="/to/ambesasql/cookies">Cookie policy</a></li></ul></div>
+</div>
+<div class="site-footer-rights"><p>© Sergi Ortiz Gómez. All rights reserved.</p><p>AmbesaSQL® is a registered trademark of Sergi Ortiz Gómez.</p></div>
+</div></footer>
+</body>
+</html>

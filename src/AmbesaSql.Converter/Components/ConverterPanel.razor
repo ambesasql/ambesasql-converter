@@ -1,0 +1,131 @@
+@inject NavigationManager Navigation
+
+<div class="sql-converter">
+    <div class="field">
+        <label class="label" for="sql-converter-source">@Words.SourceLabel</label>
+        <div class="control">
+            <div class="select">
+                <select id="sql-converter-source" @bind="Dialect">
+                    @foreach (SourceDialect dialect in Enum.GetValues<SourceDialect>())
+                    {
+                        <option value="@dialect">@NameOf(dialect)</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </div>
+    @if (!IsDocumentDatabase)
+    {
+        <div class="field">
+            <label class="label" for="sql-converter-locale">@Words.LocaleLabel</label>
+            <div class="control">
+                <input id="sql-converter-locale" class="input sql-converter-locale" type="text" spellcheck="false" list="sql-converter-locales" placeholder="es-ES" @bind="Locale" @bind:event="oninput" />
+                <datalist id="sql-converter-locales">
+                    @foreach (string locale in Locales)
+                    {
+                        <option value="@locale"></option>
+                    }
+                </datalist>
+            </div>
+            <p class="help">@Words.LocaleHint</p>
+            @if (LocaleError is not null)
+            {
+                <p class="help is-danger sql-converter-locale-error">@LocaleError</p>
+            }
+        </div>
+    }
+    else
+    {
+        <h3 class="sql-converter-containers-title">@Blocks.BlocksTitle</h3>
+        @for (int index = 0; index < Containers.Count; index++)
+        {
+            ContainerInput container = Containers[index];
+            <DocumentBlock Container="container" Number="index + 1" Words="Words" Blocks="Blocks" CanBeRemoved="Containers.Count > 1" OnRemove="() => Containers.Remove(container)" OnChange="StateHasChanged" />
+        }
+        <button class="button is-small sql-converter-add" type="button" @onclick="() => Containers.Add(new ContainerInput())">@Blocks.AddBlock</button>
+    }
+    <div class="field">
+        <label class="label" for="sql-converter-input">@(IsDocumentDatabase ? Words.QueriesLabel : Words.InputLabel)</label>
+        <div class="control">
+            <textarea id="sql-converter-input" class="textarea sql-converter-input" rows="@(IsDocumentDatabase ? 6 : 14)" spellcheck="false" @bind="Source" @bind:event="oninput"></textarea>
+        </div>
+        <p class="help">@(IsDocumentDatabase ? Blocks.QueriesHint : Words.InputHint)</p>
+    </div>
+    <button class="button is-primary" type="button" disabled="@NothingToConvert" @onclick="Convert">@Words.Convert</button>
+</div>
+@if (Result is not null)
+{
+    <ConverterResult Result="Result" Words="Words" />
+}
+
+@code {
+    private bool InSpanish => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("es/", StringComparison.OrdinalIgnoreCase);
+
+    private SourceDialect Dialect { get; set; } = SourceDialect.SqlServer;
+
+    private string Source { get; set; } = string.Empty;
+
+    private List<ContainerInput> Containers { get; } = [new ContainerInput()];
+
+    private ConversionResult? Result { get; set; }
+
+    private SqlConverterText Words => InSpanish ? SqlConverterTexts.Spanish : SqlConverterTexts.English;
+
+    private WarningLanguage Language => InSpanish ? WarningLanguage.Spanish : WarningLanguage.English;
+
+    // A document database has no DDL: its schema is taken from the documents of each container or collection.
+    private bool IsDocumentDatabase => Dialect is SourceDialect.CosmosDb or SourceDialect.Couchbase or SourceDialect.MongoDb or SourceDialect.DynamoDb;
+
+    private DocumentSourceText Blocks => Dialect switch
+    {
+        SourceDialect.Couchbase => Words.Couchbase,
+        SourceDialect.MongoDb => Words.MongoDb,
+        SourceDialect.DynamoDb => Words.DynamoDb,
+        _ => Words.CosmosDb
+    };
+
+    private bool NothingToConvert => IsDocumentDatabase
+        ? Containers.All(container => string.IsNullOrWhiteSpace(container.Documents))
+        : string.IsNullOrWhiteSpace(Source);
+
+    private static readonly string[] Locales = ["es-ES", "en-US", "en-GB", "es-MX", "fr-FR", "de-DE", "de-CH", "it-IT", "pt-PT", "pt-BR", "nl-NL", "ca-ES"];
+
+    private string Locale { get; set; } = string.Empty;
+
+    private string? LocaleError { get; set; }
+
+    private void Convert()
+    {
+        LocaleError = null;
+        try
+        {
+            Result = IsDocumentDatabase
+                ? new DocumentConverter().Convert(Collections(), Source, Dialect, Language)
+                : new SqlConverter().Convert(Source, Dialect, Language, new ConversionOptions { SourceLocale = Locale });
+        }
+        catch (ArgumentException) when (!IsDocumentDatabase)
+        {
+            Result = null;
+            LocaleError = string.Format(Words.LocaleNotFoundFormat, Locale.Trim());
+        }
+    }
+
+    private List<DocumentCollection> Collections() =>
+        Containers.Where(container => !string.IsNullOrWhiteSpace(container.Documents))
+            .Select((container, index) => new DocumentCollection(string.IsNullOrWhiteSpace(container.Name) ? $"{Blocks.DefaultName}{index + 1}" : container.Name.Trim(), container.Documents, string.IsNullOrWhiteSpace(container.Definition) ? null : container.Definition))
+            .ToList();
+
+    private static string NameOf(SourceDialect dialect) => dialect switch
+    {
+        SourceDialect.SqlServer => "SQL Server",
+        SourceDialect.PostgreSql => "PostgreSQL",
+        SourceDialect.MySql => "MySQL / MariaDB",
+        SourceDialect.Oracle => "Oracle",
+        SourceDialect.Sqlite => "SQLite",
+        SourceDialect.Cassandra => "Cassandra",
+        SourceDialect.CosmosDb => "Cosmos DB",
+        SourceDialect.Couchbase => "Couchbase",
+        SourceDialect.MongoDb => "MongoDB",
+        _ => "DynamoDB"
+    };
+}
