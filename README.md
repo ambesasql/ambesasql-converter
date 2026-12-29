@@ -44,7 +44,7 @@ Until the launch, its package is in `packages/`, always with version 1.0.0. Afte
 
 ## Publishing
 
-Each push to the main branch publishes the application, runs the tests over the result and uploads it to Azure Static Web Apps (`.github/workflows/publish.yml`). The repository needs the secret `AZURE_STATIC_WEB_APPS_API_TOKEN`, the deployment token of the Static Web App.
+Each push to the main branch publishes the application, runs the tests over the result and uploads it to Azure Static Web Apps (`.github/workflows/publish.yml`). The repository needs the secret `AZURE_STATIC_WEB_APPS_API_TOKEN_GRAY_ROCK_0B9C4F610`, the deployment token of the Static Web App.
 
 ## License
 
