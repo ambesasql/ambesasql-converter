@@ -13,11 +13,13 @@ public sealed partial class ConfigurationTests(RunningSite site) : IClassFixture
 
     [Theory]
     [MemberData(nameof(Pages))]
-    public async Task Only_the_home_pages_run_the_converter_and_no_page_has_inline_style(string page)
+    public async Task Only_the_home_pages_run_the_converter_and_only_an_English_page_can_go_to_its_Spanish_one(string page)
     {
-        string[] expectedScripts = page == SitePages.HomeOf(page)
-            ? ["<script type=\"application/ld+json\">", "<script src=\"/_framework/blazor.webassembly.js\">"]
-            : ["<script type=\"application/ld+json\">"];
+        string[] language = page.StartsWith("/es/", StringComparison.Ordinal)
+            ? []
+            : [$"<script src=\"/js/language.js\" data-spanish=\"/es{page}\">"];
+        string[] converter = page == SitePages.HomeOf(page) ? ["<script src=\"/_framework/blazor.webassembly.js\">"] : [];
+        string[] expectedScripts = [.. language, "<script type=\"application/ld+json\">", .. converter];
         HttpResponseMessage response = await site.Client.GetAsync(page);
         string html = await response.Content.ReadAsStringAsync();
         IEnumerable<string> scripts = ScriptPattern().Matches(html).Select(match => match.Value);

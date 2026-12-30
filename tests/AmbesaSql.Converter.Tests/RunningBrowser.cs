@@ -23,6 +23,7 @@ public sealed class RunningBrowser : IAsyncLifetime
     {
         IBrowserContext context = await Edge!.NewContextAsync(new BrowserNewContextOptions
         {
+            Locale = "en-US",
             Permissions = ["clipboard-read", "clipboard-write"],
             ViewportSize = new ViewportSize { Width = width, Height = height }
         });
