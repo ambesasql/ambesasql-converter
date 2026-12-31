@@ -11,7 +11,7 @@ This repository needs nothing from any other. The conversion itself is in the pa
 | The converter that runs inside the home page, and its texts | `src/AmbesaSql.Converter/Components` and `Localization` |
 | The addresses of the other sites, the headers and the 404 page | `wwwroot/staticwebapp.config.json`; the pages link to `/to/docs/...`, `/to/ambesasql/...`, `/to/specifications` and `/to/legal`. Azure limits this file to 20 KB |
 | The only script of our own: an English page opens in Spanish when the browser is in Spanish, unless the visitor comes from one of our sites, where the language is already chosen. It stores nothing | `wwwroot/js/language.js`; each English page says its Spanish one in `data-spanish` |
-| The footer, the same in every AmbesaSQL® site | In the home page of each language; `dotnet run --project src/AmbesaSql.Converter.LocalSite -- footer` copies it to the others. Its groups and links are in `footer-en.txt` and `footer-es.txt`, next to the tests |
+| The help block at the end of every page, and the footer, the same in every AmbesaSQL® site | In the home page of each language; `dotnet run --project src/AmbesaSql.Converter.LocalSite -- footer` copies both to the others. The groups and links of the footer are in `footer-en.txt` and `footer-es.txt`, next to the tests |
 | Every page in Markdown, one file per language, at `/ai/pages-en.md` and `/ai/pages-es.md`. The search of ambesasql.com and the MCP server read them | Not in the repository: the publication writes them from the pages of `sitemap.xml`, with the argument `markdown <folder of the site>` of the program below |
 | The program that shows the site on your machine | `src/AmbesaSql.Converter.LocalSite` |
 | The tests | `tests/AmbesaSql.Converter.Tests` |
