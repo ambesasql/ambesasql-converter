@@ -2,7 +2,7 @@
 
 The site <https://converter.ambesasql.com>: it converts the SQL of SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, SQLite, Cassandra, Cosmos DB, Couchbase, MongoDB and DynamoDB to AmbesaSQL®. It is a Blazor WebAssembly application: the SQL is converted in the browser and is not sent anywhere.
 
-This repository needs nothing from any other. The conversion itself is in the package `AmbesaSql.Migration`.
+This repository needs nothing from any other. The conversion itself is in the package `AmbesaSql.Migration`, which comes from nuget.org.
 
 | What | Where |
 |---|---|
@@ -15,7 +15,6 @@ This repository needs nothing from any other. The conversion itself is in the pa
 | Every page in Markdown, one file per language, at `/ai/pages-en.md` and `/ai/pages-es.md`. The search of ambesasql.com and the MCP server read them | Not in the repository: the publication writes them from the pages of `sitemap.xml`, with the argument `markdown <folder of the site>` of the program below |
 | The program that shows the site on your machine | `src/AmbesaSql.Converter.LocalSite` |
 | The tests | `tests/AmbesaSql.Converter.Tests` |
-| `AmbesaSql.Migration` and `AmbesaSql.Entities`, until they are on nuget.org | `packages/` |
 
 ## On your machine
 
@@ -41,7 +40,7 @@ CONVERTER_PUBLISHED_FOLDER=<full path of published/wwwroot> dotnet test
 
 ## Updating the converter library
 
-Until the launch, its package is in `packages/`, always with version 1.0.0. After changing the library, pack it again in Release into that folder, and delete `ambesasql.migration` from the global packages folder of NuGet: without that, the build keeps the copy it already had.
+The site takes the version of `AmbesaSql.Migration` that `src/AmbesaSql.Converter/AmbesaSql.Converter.csproj` says. A change in the library reaches the site when a new version of the package is published and its number is changed there.
 
 ## Publishing
 

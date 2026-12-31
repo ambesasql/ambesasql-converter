@@ -74,6 +74,8 @@
     { "route": "/es/to/docs/sql", "redirect": "https://docs.ambesasql.com/es/sql", "statusCode": 302 },
     { "route": "/to/docs/troubleshooting", "redirect": "https://docs.ambesasql.com/server/troubleshooting", "statusCode": 302 },
     { "route": "/es/to/docs/troubleshooting", "redirect": "https://docs.ambesasql.com/es/servidor/solucion-de-problemas", "statusCode": 302 },
+    { "route": "/to/docs/security", "redirect": "https://docs.ambesasql.com/security", "statusCode": 302 },
+    { "route": "/es/to/docs/security", "redirect": "https://docs.ambesasql.com/es/seguridad", "statusCode": 302 },
     { "route": "/to/docs/mcp", "redirect": "https://docs.ambesasql.com/mcp", "statusCode": 302 },
     { "route": "/es/to/docs/mcp", "redirect": "https://docs.ambesasql.com/es/mcp", "statusCode": 302 },
     { "route": "/to/docs/sql/geography", "redirect": "https://docs.ambesasql.com/sql/geography", "statusCode": 302 },
